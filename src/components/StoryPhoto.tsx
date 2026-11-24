@@ -21,6 +21,7 @@ export function StoryPhoto({ src, alt }: { src: string; alt: string }) {
         if (event.target === event.currentTarget) dialog.current?.close()
       }}>
       <button type="button" aria-label={t('Tutup foto')} onClick={() => dialog.current?.close()} autoFocus><X /></button>
+      {src.startsWith('/media/demo/') && <a className="photo-credit" href="/media/demo/credits.txt" target="_blank" rel="noopener noreferrer">{t('Kredit foto')}</a>}
       { /* The full image is already cached from the feed. */ }
       <img src={src} alt={alt} loading="lazy" />
     </dialog>

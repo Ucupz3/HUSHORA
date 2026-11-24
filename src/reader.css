@@ -229,6 +229,11 @@ button, select { font-family: inherit; }
 }
 .photo-viewer[open] { display: grid; place-items: center; animation: fade-in .16s ease-out; }
 .photo-viewer::backdrop { background: #121211; }
+.photo-viewer .photo-credit {
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); left: 1rem;
+  padding: .45rem .7rem; border-radius: .5rem; background: #262626;
+  color: white; font-size: .875rem; text-decoration: underline;
+}
 .photo-viewer img { max-width: 100%; max-height: calc(100dvh - 5rem); object-fit: contain; }
 .photo-viewer button {
   position: absolute; top: max(1rem,env(safe-area-inset-top)); right: 1rem;

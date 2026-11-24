@@ -1,4 +1,5 @@
 export const english: Record<string, string> = {
+  "Kredit foto": "Photo credits",
   "Tambahkan lagu": "Add music",
   "Tutup pemilih lagu": "Close music picker",
   "Cari lagu": "Search tracks",

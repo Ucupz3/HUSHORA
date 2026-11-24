@@ -24,7 +24,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ActivityItem, ChatAttachment, ChatMessage, Community, Conversation, Draft, Post, Reply, User } from './types'
-import { addDemoThread, communities, currentUserId, seedActivity, seedConversations, seedPosts, suggestedUserIds, trendingTopics, users } from './data'
+import { addDemoConversationHistory, addDemoThread, communities, currentUserId, seedActivity, seedConversations, seedPosts, suggestedUserIds, trendingTopics, users } from './data'
+import { addFeaturedDemoPosts } from './demoStories'
 import PostCard from './components/PostCard'
 import { Avatar, EmptyState, SectionLabel, Toast, Wordmark } from './components/ui'
 
@@ -73,7 +74,12 @@ function readStore<T>(key: string, fallback: T): T {
 }
 
 function writeStore(key: string, value: unknown) {
-  try { localStorage.setItem('unsaid:' + key, JSON.stringify(value)) } catch { /* storage can be unavailable in private browsing */ }
+  try {
+    localStorage.setItem('unsaid:' + key, JSON.stringify(value))
+    return true
+  } catch {
+    return false
+  }
 }
 
 function App() {
@@ -111,7 +117,10 @@ function AppFrame() {
     root.style.setProperty('--primary-on-dark', palette.dark)
     writeStore('primary-color', palette.id)
   }, [primaryColor])
-  const [posts, setPosts] = useState<Post[]>(() => addDemoThread(readStore('posts', seedPosts)))
+  const [posts, setPosts] = useState<Post[]>(() => {
+    const saved = addDemoThread(readStore('posts', seedPosts))
+    return readStore('demo-feed-v1', false) ? saved : addFeaturedDemoPosts(saved)
+  })
   const [followedIds, setFollowedIds] = useState<string[]>(() => readStore('following', ['u-1', 'u-2', 'u-3', 'u-5', 'u-9', 'u-12']))
   const [mutedIds, setMutedIds] = useState<string[]>(() => readStore('muted', []))
   const [blockedIds, setBlockedIds] = useState<string[]>(() => readStore('blocked', []))
@@ -119,7 +128,10 @@ function AppFrame() {
   const [customCommunities, setCustomCommunities] = useState<Community[]>(() => readStore('custom-communities', []))
   const [createCommunityOpen, setCreateCommunityOpen] = useState(false)
   const [activity, setActivity] = useState<ActivityItem[]>(() => readStore('activity', seedActivity))
-  const [conversations, setConversations] = useState<Conversation[]>(() => readStore('conversations', seedConversations))
+  const [conversations, setConversations] = useState<Conversation[]>(() => {
+    const saved = readStore('conversations', seedConversations)
+    return readStore('demo-chat-v1', false) ? saved : addDemoConversationHistory(saved)
+  })
   const [drafts, setDrafts] = useState<Draft[]>(() => readStore('drafts', []))
   const [collections, setCollections] = useState<string[]>(() => readStore('collections', ['Favorit', 'Baca nanti', 'Obrolan penting']))
   const [savedCollections, setSavedCollections] = useState<SavedCollections>(() => readStore('saved-collections', {}))
@@ -223,14 +235,18 @@ function AppFrame() {
     }
   }, [])
 
-  useEffect(() => { writeStore('posts', posts) }, [posts])
+  useEffect(() => {
+    if (writeStore('posts', posts)) writeStore('demo-feed-v1', true)
+  }, [posts])
   useEffect(() => { writeStore('following', followedIds) }, [followedIds])
   useEffect(() => { writeStore('muted', mutedIds) }, [mutedIds])
   useEffect(() => { writeStore('blocked', blockedIds) }, [blockedIds])
   useEffect(() => { writeStore('joined', joinedIds) }, [joinedIds])
   useEffect(() => { writeStore('custom-communities', customCommunities) }, [customCommunities])
   useEffect(() => { writeStore('activity', activity) }, [activity])
-  useEffect(() => { writeStore('conversations', conversations) }, [conversations])
+  useEffect(() => {
+    if (writeStore('conversations', conversations)) writeStore('demo-chat-v1', true)
+  }, [conversations])
   useEffect(() => { writeStore('drafts', drafts) }, [drafts])
   useEffect(() => { writeStore('collections', collections) }, [collections])
   useEffect(() => { writeStore('saved-collections', savedCollections) }, [savedCollections])

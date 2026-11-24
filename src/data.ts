@@ -2,7 +2,7 @@ import type { ActivityItem, Community, Conversation, Post, Reply, User } from '.
 
 export const currentUserId = 'u-me'
 
-export const users: User[] = [
+const originalUsers: User[] = [
   { id: 'u-me', name: 'Jihan Prameswari', username: 'jihanreads', avatar: '/media/avatars/47.jpg', bio: 'sedang belajar bilang apa yang sebenarnya dirasa.', interests: ['cerita', 'film', 'hidup pelan-pelan'], online: true },
   { id: 'u-1', name: 'Nadia Putri', username: 'nadiaa', avatar: '/media/avatars/32.jpg', bio: 'masih figuring things out.', interests: ['lifestyle', 'fotografi', 'karier'], verified: true },
   { id: 'u-2', name: 'Rian Mahendra', username: 'rian.dev', avatar: '/media/avatars/12.jpg', bio: 'software engineer. kopi dulu baru ngoding.', interests: ['teknologi', 'gaming', 'programming'], online: true },
@@ -28,6 +28,12 @@ export const users: User[] = [
   { id: 'u-22', name: 'Sinta Dewi', username: 'sintade', avatar: '/media/avatars/21.jpg', bio: 'teman cerita, bukan ahli kehidupan.', interests: ['relasi', 'keluarga', 'musik'] },
   { id: 'u-23', name: 'Yoga Pradana', username: 'yogapulang', avatar: '/media/avatars/59.jpg', bio: 'hidup di antara dua kereta terakhir.', interests: ['kereta', 'kota', 'karier'] },
   { id: 'u-24', name: 'Vina Oktavia', username: 'vinapagi', avatar: '/media/avatars/36.jpg', bio: 'pagi-pagi bikin kopi, lalu lihat nanti.', interests: ['kopi', 'tanaman', 'daily life'] },
+]
+
+export const users: User[] = [
+  ...originalUsers,
+  { id: 'u-platform', name: 'Bayu Satria', username: 'bayuturundisini', avatar: '/media/demo/avatar-bayu.webp', bio: 'kalau nggak ada di rumah, mungkin lagi transit.', interests: ['kereta', 'kota', 'fotografi'] },
+  { id: 'u-books', name: 'Tari Anjani', username: 'taribacabuku', avatar: '/media/demo/avatar-tari.webp', bio: 'pinjam tiga buku, selesai satu. terus pinjam lagi.', interests: ['buku', 'perjalanan', 'film'] },
 ]
 
 const postCopy: Array<[string, string]> = [
@@ -98,7 +104,7 @@ const replyCopy = [
 
 const seededReplies = (postIndex: number): Reply[] => Array.from({ length: 2 + (postIndex % 3) }, (_, replyIndex) => ({
   id: 'r-' + postIndex + '-' + replyIndex,
-  userId: users[(postIndex + replyIndex + 2) % users.length].id,
+  userId: originalUsers[(postIndex + replyIndex + 2) % originalUsers.length].id,
   content: replyCopy[(postIndex + replyIndex) % replyCopy.length],
   createdAt: (replyIndex + 2) + 'j',
   likes: (postIndex * 3 + replyIndex * 2) % 17,
@@ -119,7 +125,7 @@ export function addDemoThread(posts: Post[]): Post[] {
 
 export const seedPosts: Post[] = postCopy.map(([content, topic], index) => ({
   id: 'p-' + (index + 1),
-  userId: [7, 24, 43].includes(index) ? currentUserId : users[(index * 7 + 1) % (users.length - 1) + 1].id,
+  userId: [7, 24, 43].includes(index) ? currentUserId : originalUsers[(index * 7 + 1) % (originalUsers.length - 1) + 1].id,
   createdAt: index < 5 ? (index + 2) + 'm' : index < 17 ? (index - 3) + 'j' : (index - 12) + 'j',
   content,
   topic,
@@ -201,6 +207,33 @@ export const seedConversations: Conversation[] = users.slice(1, 9).map((user, in
   ],
 }))
 
-export const suggestedUserIds = ['u-3', 'u-9', 'u-14', 'u-17', 'u-21']
+const conversationHistory: Record<string, [incoming: string, outgoing: string]> = {
+  'dm-u-1': ['Aku baru lihat cerita langit sore kamu. Kamu pulang naik MRT lagi nggak minggu ini?', 'Iya, biasanya turun di Bundaran HI dulu. Kalau pas jam pulang kantor aku tunggu kereta berikutnya.'],
+  'dm-u-2': ['Kalau Sabtu hujan, coba nonton Cek Toko Sebelah. Aku baru nonton lagi bareng kakakku.', 'Kemarin baru masukin ke watchlist. Ada tontonan pendek juga nggak buat di kereta?'],
+  'dm-u-3': ['Cikini hari Sabtu? Aku mau balikin buku, habis itu mampir ngopi.', 'Wah boleh, aku simpan dulu tempatnya ya.'],
+  'dm-u-4': ['Besok kamu presentasi jam berapa?', 'Jam sembilan. Aku cuma butuh tips biar nggak ngomong ke layar doang.'],
+  'dm-u-5': ['Kamu jadi mau playlist buat perjalanan pulang?', 'Mau. Yang enak didenger sambil duduk dekat jendela, kalau bisa.'],
+}
+
+export function addDemoConversationHistory(conversations: Conversation[]): Conversation[] {
+  return conversations.map(conversation => {
+    const history = conversationHistory[conversation.id]
+    const firstId = conversation.id + '-demo-history-1'
+    if (!history || !conversation.messages.some(message => /^m-\d+-1$/.test(message.id)) ||
+      conversation.messages.some(message => message.id === firstId)) return conversation
+
+    const previousMessages = [
+      { id: firstId, senderId: conversation.participantId, text: history[0], createdAt: '3j', read: true },
+      { id: conversation.id + '-demo-history-2', senderId: currentUserId, text: history[1], createdAt: '2j', read: true },
+    ]
+    // The original coffee conversation already has this outgoing message.
+    if (conversation.id === 'dm-u-3' && conversation.messages.some(message => message.id === 'm-2-0')) {
+      previousMessages.pop()
+    }
+    return { ...conversation, messages: [...previousMessages, ...conversation.messages] }
+  })
+}
+
+export const suggestedUserIds = ['u-books', 'u-platform', 'u-3', 'u-9', 'u-14', 'u-17', 'u-21']
 
 export const communityPostCount = (posts: Post[], communityId: string) => posts.filter((post) => post.communityId === communityId).length

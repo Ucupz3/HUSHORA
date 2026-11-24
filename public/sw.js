@@ -1,5 +1,10 @@
-const CACHE_NAME = 'unsaid-shell-v10'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/startup.css', '/media/kopi-filter.jpg']
+const CACHE_NAME = 'unsaid-shell-v11'
+const APP_SHELL = [
+  '/', '/manifest.webmanifest', '/icon.svg', '/startup.css', '/media/kopi-filter.jpg',
+  '/media/demo/mrt-bundaran-hi.webp', '/media/demo/perpustakaan-cikini.webp',
+  '/media/demo/bakso-bihun.webp', '/media/demo/langit-jakarta.webp',
+  '/media/demo/avatar-bayu.webp', '/media/demo/avatar-tari.webp', '/media/demo/credits.txt',
+]
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
