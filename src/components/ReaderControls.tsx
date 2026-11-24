@@ -1,5 +1,6 @@
 import { useLanguage, useT } from '../language'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import type { TouchEvent } from 'react'
 import { Button, Glass, Menu, SegmentedControl, Switch, TabBar } from 'glisse'
 import { Bell, Check, ChevronDown, Home, MessageCircle, Plus, UserRound } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -33,14 +34,33 @@ export function ChoiceBar({ label, choices, value, onChange }: {
 }) {
   const t = useT()
   const glass = useContext(EffectsContext)
-  if (glass) {
-    return <SegmentedControl className="reader-segments" aria-label={label}
-      items={choices.map(choice => ({ value: choice, label: t(choice) }))}
-      value={value} onValueChange={onChange} />
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
+    touchStart.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null
   }
-  return <div className="plain-segments" role="group" aria-label={label}>
-    {choices.map(choice => <button key={choice} aria-pressed={value === choice}
-      onClick={() => onChange(choice)}>{t(choice)}</button>)}
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start || !event.changedTouches.length) return
+    const dx = event.changedTouches[0].clientX - start.x
+    const dy = event.changedTouches[0].clientY - start.y
+    if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.25) return
+    const selected = choices.indexOf(value)
+    const next = Math.max(0, Math.min(choices.length - 1, selected + (dx < 0 ? 1 : -1)))
+    if (next !== selected) onChange(choices[next])
+  }
+  if (glass) {
+    return <div className="choice-bar-swipe" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <SegmentedControl className="reader-segments" aria-label={label}
+        items={choices.map(choice => ({ value: choice, label: t(choice) }))}
+        value={value} onValueChange={onChange} />
+    </div>
+  }
+  return <div className="choice-bar-swipe" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+    <div className="plain-segments" role="group" aria-label={label}>
+      {choices.map(choice => <button key={choice} aria-pressed={value === choice}
+        onClick={() => onChange(choice)}>{t(choice)}</button>)}
+    </div>
   </div>
 }
 

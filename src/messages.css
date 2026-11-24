@@ -53,6 +53,12 @@
   margin: 0 clamp(.65rem, 3vw, 1.5rem) .75rem;
 }
 .chat-composer { margin: 0; }
+.chat-composer .send-button {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
 .chat-composer .chat-attachment-menu { margin: 0; }
 .chat-attachment-menu .lg-menu-card { top: auto; bottom: calc(100% + .25rem); }
 .chat-pending, .chat-error {
