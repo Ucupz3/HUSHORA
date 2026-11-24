@@ -53,10 +53,37 @@
   animation: landing-note-float 4.8s ease-in-out infinite;
 }
 .landing-flow { display: block; overflow: visible; pointer-events: none; }
-.landing-flow-hero {
+.landing-hero-orbit {
   position: absolute;
-  width: min(102%, 29rem);
-  height: auto;
+  width: min(89%, 23rem);
+  aspect-ratio: 1;
+  border-radius: 43% 57% 61% 39% / 42% 44% 56% 58%;
+  transform: rotate(28deg);
+  animation: landing-hero-sway 6.8s ease-in-out infinite;
+}
+.landing-hero-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: inherit;
+  opacity: .45;
+  animation: landing-flow-fade 6s ease-in-out var(--flow-phase, 0s) infinite;
+}
+.landing-hero-ring:nth-child(2) { inset: 9%; }
+.landing-hero-ring:nth-child(3) { inset: 19%; }
+@keyframes landing-hero-sway {
+  0%, 100% {
+    border-radius: 43% 57% 61% 39% / 42% 44% 56% 58%;
+    transform: rotate(28deg) scale(1);
+  }
+  28% {
+    border-radius: 52% 48% 55% 45% / 48% 42% 58% 52%;
+    transform: rotate(48deg) scale(1.045, .975);
+  }
+  72% {
+    border-radius: 48% 52% 44% 56% / 56% 52% 48% 44%;
+    transform: rotate(10deg) scale(.975, 1.045);
+  }
 }
 .landing-flow-line {
   --flow-ink: var(--accent);
@@ -71,13 +98,10 @@
   animation: landing-flow-fade 6s ease-in-out var(--flow-phase) infinite,
     landing-flow-wave 6s ease-in-out var(--flow-phase) infinite;
 }
-.landing-flow-line-1 { --flow-ink: var(--landing-mint); --flow-phase: -4s; }
-.landing-flow-line-2 { --flow-ink: var(--landing-gold); --flow-phase: -2s; }
-.landing-flow-hero .landing-flow-line {
-  --flow-ink: var(--accent);
-  stroke-linejoin: round;
-  animation: landing-flow-fade 6s ease-in-out var(--flow-phase) infinite;
-}
+.landing-flow-line:nth-child(2) { --flow-ink: var(--landing-mint); }
+.landing-flow-line:nth-child(3) { --flow-ink: var(--landing-gold); }
+:is(.landing-hero-ring, .landing-flow-line):nth-child(2) { --flow-phase: -4s; }
+:is(.landing-hero-ring, .landing-flow-line):nth-child(3) { --flow-phase: -2s; }
 @keyframes landing-flow-fade {
   0%, 100% { opacity: .9; }
   33.333%, 66.667% { opacity: .2; }
@@ -255,7 +279,7 @@
   .welcome-copy > p { max-width: 37ch; margin: 0; line-height: 1.5; }
   .welcome-actions { margin-top: 1rem; }
   .welcome-art { position: relative; inset: auto; width: 100%; max-width: 31rem; justify-self: center; min-height: clamp(11.25rem, 32svh, 18rem); opacity: 1; transform: none; }
-  .landing-flow-hero { width: min(77%, 20rem); }
+  .landing-hero-orbit { width: min(67%, 16rem); }
   .art-mark { width: clamp(65px, 21vw, 104px); height: auto; aspect-ratio: 1; border-radius: 29%; }
   .art-note { display: block; max-width: min(40%, 11rem); padding: .38rem .56rem; font-size: clamp(.68rem, 2.8vw, .84rem); }
   .note-one { top: 10%; left: 1%; }
@@ -268,6 +292,6 @@
   html:has(.landing-site) { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome-art .art-mark, .art-note, .landing-flow .landing-flow-line,
+  .welcome-art .art-mark, .art-note, .landing-hero-orbit, .landing-hero-ring, .landing-flow-line,
   .landing-sketch-pencil, .landing-sketch-message, .landing-sketch-response { animation: none; }
 }

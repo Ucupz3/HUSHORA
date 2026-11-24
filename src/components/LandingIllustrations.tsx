@@ -1,27 +1,12 @@
 import { motion } from 'motion/react'
 
-const fullTurn = 2 * Math.PI
-const orbitSamples = Array.from({ length: 100 }, (_, index) => fullTurn * index / 100)
-const orbitFrameCount = 24
-
-function makeOrbitPath(radius: number, amplitude: number, phase: number) {
-  const points = orbitSamples.map(angle => {
-    // Narrow the crests and leave wider valleys so the wave reads at mobile sizes.
-    const crest = ((1 + Math.cos(5 * angle - phase)) / 2) ** 5
-    const drift = .22 * Math.sin(3 * angle + phase)
-    const reach = radius + amplitude * (1.55 * crest - .48 + drift)
-    const x = 200 + reach * Math.cos(angle)
-    const y = 180 + reach * Math.sin(angle)
-    return `${x.toFixed(1)} ${y.toFixed(1)}`
-  })
-  return 'M' + points.join('L') + 'Z'
+export function HeroOrbit() {
+  return <div className="landing-hero-orbit" aria-hidden="true">
+    <span className="landing-hero-ring" />
+    <span className="landing-hero-ring" />
+    <span className="landing-hero-ring" />
+  </div>
 }
-
-const heroOrbits = [150, 119, 89].map((radius, index) => {
-  const frames = Array.from({ length: orbitFrameCount }, (_, frame) =>
-    makeOrbitPath(radius, 22 - 2 * index, fullTurn * frame / orbitFrameCount + .18 * index))
-  return { path: frames[0], waveform: [...frames, frames[0]].join(';') }
-})
 
 const closingPaths = [
   'M20 83C73 19 142 12 197 42S288 131 360 113S440 51 480 37',
@@ -29,14 +14,9 @@ const closingPaths = [
   'M20 119C85 128 130 71 197 67S294 95 353 82S434 44 480 64',
 ]
 
-export function LandingFlow({ closing = false, calm = false }: { closing?: boolean; calm?: boolean }) {
-  return <svg className={closing ? 'landing-flow landing-flow-close' : 'landing-flow landing-flow-hero'}
-    viewBox={closing ? '0 0 500 150' : '0 0 400 360'} fill="none" aria-hidden="true">
-    {closing
-      ? closingPaths.map((path, index) => <path key={path} className={'landing-flow-line landing-flow-line-' + index} d={path} />)
-      : heroOrbits.map(({ path, waveform }, index) => <path key={path} className={'landing-flow-line landing-flow-line-' + index} d={path}>
-        {!calm && <animate attributeName="d" values={waveform} dur="3.8s" repeatCount="indefinite" />}
-      </path>)}
+export function ClosingFlow() {
+  return <svg className="landing-flow landing-flow-close" viewBox="0 0 500 150" fill="none" aria-hidden="true">
+    {closingPaths.map(path => <path key={path} className="landing-flow-line" d={path} />)}
   </svg>
 }
 

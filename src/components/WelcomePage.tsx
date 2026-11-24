@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, Coffee, Map
 import { Link } from 'react-router-dom'
 import { communities } from '../data'
 import { useT } from '../language'
-import { LandingFlow, RoomIllustration, StoryIllustration } from './LandingIllustrations'
+import { ClosingFlow, HeroOrbit, RoomIllustration, StoryIllustration } from './LandingIllustrations'
 import { BrandMark, Wordmark } from './ui'
 
 const ease = [0.22, 0.61, 0.36, 1] as const
@@ -57,7 +57,7 @@ export function WelcomePage({ calm }: { calm: boolean }) {
         </motion.div>
       </div>
       <motion.div className="welcome-art" aria-hidden="true" style={calm ? undefined : { y: artY, rotate: artRotate }}>
-        <LandingFlow calm={calm} />
+        <HeroOrbit />
         <div className="art-mark">
           <BrandMark size={42} />
         </div>
@@ -74,7 +74,7 @@ export function WelcomePage({ calm }: { calm: boolean }) {
     <RoomPreview calm={calm} />
     <section className="landing-close" aria-labelledby="landing-close-title">
       <motion.div className="landing-close-art" aria-hidden="true" {...reveal(calm)}>
-        <LandingFlow closing />
+        <ClosingFlow />
         <span className="landing-close-mark"><BrandMark size={34} /></span>
       </motion.div>
       <motion.div className="landing-close-copy" {...reveal(calm, .10)}>
