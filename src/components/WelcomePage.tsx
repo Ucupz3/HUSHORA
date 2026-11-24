@@ -57,7 +57,7 @@ export function WelcomePage({ calm }: { calm: boolean }) {
         </motion.div>
       </div>
       <motion.div className="welcome-art" aria-hidden="true" style={calm ? undefined : { y: artY, rotate: artRotate }}>
-        <LandingFlow />
+        <LandingFlow calm={calm} />
         <div className="art-mark">
           <BrandMark size={42} />
         </div>

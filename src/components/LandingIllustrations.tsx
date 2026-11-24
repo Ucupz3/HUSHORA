@@ -1,10 +1,27 @@
 import { motion } from 'motion/react'
 
-const heroPaths = [
-  'M132 36C216 6 322 47 348 129C390 259 268 359 151 327C49 298 17 210 48 132C64 90 94 50 132 36Z',
-  'M91 98C164 43 270 50 320 131C367 208 307 302 216 310C121 318 56 259 61 184C64 145 74 116 91 98Z',
-  'M197 90C258 89 310 136 306 200C302 262 251 288 191 286C124 283 88 240 92 186C96 129 140 93 197 90Z',
-]
+const fullTurn = 2 * Math.PI
+const orbitSamples = Array.from({ length: 100 }, (_, index) => fullTurn * index / 100)
+const orbitFrameCount = 24
+
+function makeOrbitPath(radius: number, amplitude: number, phase: number) {
+  const points = orbitSamples.map(angle => {
+    // Narrow the crests and leave wider valleys so the wave reads at mobile sizes.
+    const crest = ((1 + Math.cos(5 * angle - phase)) / 2) ** 5
+    const drift = .22 * Math.sin(3 * angle + phase)
+    const reach = radius + amplitude * (1.55 * crest - .48 + drift)
+    const x = 200 + reach * Math.cos(angle)
+    const y = 180 + reach * Math.sin(angle)
+    return `${x.toFixed(1)} ${y.toFixed(1)}`
+  })
+  return 'M' + points.join('L') + 'Z'
+}
+
+const heroOrbits = [150, 119, 89].map((radius, index) => {
+  const frames = Array.from({ length: orbitFrameCount }, (_, frame) =>
+    makeOrbitPath(radius, 22 - 2 * index, fullTurn * frame / orbitFrameCount + .18 * index))
+  return { path: frames[0], waveform: [...frames, frames[0]].join(';') }
+})
 
 const closingPaths = [
   'M20 83C73 19 142 12 197 42S288 131 360 113S440 51 480 37',
@@ -12,12 +29,14 @@ const closingPaths = [
   'M20 119C85 128 130 71 197 67S294 95 353 82S434 44 480 64',
 ]
 
-export function LandingFlow({ closing = false }: { closing?: boolean }) {
-  const paths = closing ? closingPaths : heroPaths
-
+export function LandingFlow({ closing = false, calm = false }: { closing?: boolean; calm?: boolean }) {
   return <svg className={closing ? 'landing-flow landing-flow-close' : 'landing-flow landing-flow-hero'}
     viewBox={closing ? '0 0 500 150' : '0 0 400 360'} fill="none" aria-hidden="true">
-    {paths.map((path, index) => <path key={path} className={'landing-flow-line landing-flow-line-' + index} d={path} />)}
+    {closing
+      ? closingPaths.map((path, index) => <path key={path} className={'landing-flow-line landing-flow-line-' + index} d={path} />)
+      : heroOrbits.map(({ path, waveform }, index) => <path key={path} className={'landing-flow-line landing-flow-line-' + index} d={path}>
+        {!calm && <animate attributeName="d" values={waveform} dur="3.8s" repeatCount="indefinite" />}
+      </path>)}
   </svg>
 }
 
