@@ -405,10 +405,12 @@ function AppFrame() {
   }
   const createCommunity = (name: string, description: string, icon: string, color: string, cover: string) => {
     const cleanName = name.trim()
-    const slug = cleanName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '')
-    if (!cleanName) return
-    if (allCommunities.some((item) => item.slug === slug)) { setToast(t('Sudah ada ruang dengan nama serupa')); return }
-    const community: Community = { id: 'c-custom-' + Date.now(), name: cleanName, slug, description: description.trim(), members: 1, postsToday: 0, topic: slug || 'cerita', icon, color, cover }
+    const timestamp = Date.now()
+    const slug = cleanName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '') || 'ruang-' + timestamp.toString(36)
+    if (allCommunities.some(item => item.slug === slug || item.name.toLowerCase() === cleanName.toLowerCase())) {
+      return t('Sudah ada ruang dengan nama serupa')
+    }
+    const community: Community = { id: 'c-custom-' + timestamp, name: cleanName, slug, description: description.trim(), members: 1, postsToday: 0, topic: slug, icon, color, cover }
     setCustomCommunities((old) => [...old, community])
     setJoinedIds((old) => [...old, community.id])
     setToast(t('Ruang “') + cleanName + t('” dibuat'))
@@ -598,7 +600,7 @@ function CommunitiesPage({ model }: { model: Model }) {
     }]} value={tab} onChange={setTab}>
     {list.length ? <div className="community-grid">{list.map((community: Community) => <CommunityCard key={community.id} community={community} model={model} />)}</div> : <EmptyState Icon={UsersRound} title={tab === 'Diikuti' ? t('Belum ada komunitas diikuti') : t('Tidak ada komunitas ditemukan')} copy={tab === 'Diikuti' ? t('Gabung ke ruang yang terasa cocok denganmu.') : t('Coba kata kunci lain.')} />}
     </AppTabs>
-    {model.createCommunityOpen && <CreateCommunity onClose={() => model.setCreateCommunityOpen(false)} onCreate={(name, description, icon, color, cover) => { model.createCommunity(name, description, icon, color, cover); model.setCreateCommunityOpen(false) }} />}
+    {model.createCommunityOpen && <CreateCommunity onClose={() => model.setCreateCommunityOpen(false)} onCreate={model.createCommunity} />}
   </>
 }
 
@@ -881,47 +883,133 @@ function ProfileEditor({ model }: { model: Model }) {
   return <form className="profile-editor" role="dialog" aria-modal="true" onSubmit={model.updateProfile}><header className="modal-header"><button type="button" className="icon-button quiet" onClick={() => model.setProfileModalOpen(false)} aria-label={t('Tutup')}><X size={19} /></button><h2>{t('Edit profil')}</h2><button className="button button-primary button-small" type="submit">{t('Simpan')}</button></header><div className="editor-cover"><Avatar user={model.currentUser} size="lg" /></div><label className="form-label">{t('Nama')}<input maxLength={60} value={model.profileEdit.name} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, name: event.target.value }))} required /></label><label className="form-label">Bio<textarea rows={3} maxLength={160} value={model.profileEdit.bio} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, bio: event.target.value }))} /></label><p className="form-help">{t('Bio kamu bisa memuat hingga 160 karakter.')}</p></form>
 }
 
-function CreateCommunity({ onClose, onCreate }: { onClose: () => void; onCreate: (name: string, description: string, icon: string, color: string, cover: string) => void }) {
+function CreateCommunity({ onClose, onCreate }: {
+  onClose: () => void
+  onCreate: (name: string, description: string, icon: string, color: string, cover: string) => string | undefined
+}) {
   const t = useT()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const nameInput = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [icon, setIcon] = useState('message')
   const [color, setColor] = useState('coral')
   const [cover, setCover] = useState('motif-orbit')
-  const PreviewIcon = communityIcons[icon] || MessageCircle
-  const motifLabel = communityMotifChoices.find(choice => choice.id === cover)?.label || t('Orbit')
-  return <div className="modal-backdrop nested-modal community-create-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-    <form className="create-community-modal" onSubmit={event => { event.preventDefault(); onCreate(name, description, icon, color, cover) }}>
+  const [appearance, setAppearance] = useState('Ikon')
+  const [nameError, setNameError] = useState('')
+  const PreviewIcon = communityIcons[icon]
+  const ready = Boolean(name.trim() && description.trim())
+
+  useEffect(() => {
+    const sheet = dialog.current
+    if (!sheet) return
+    sheet.showModal()
+    return () => sheet.close()
+  }, [])
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!ready) return
+    const error = onCreate(name, description, icon, color, cover)
+    if (error) {
+      setNameError(error)
+      nameInput.current?.focus()
+      return
+    }
+    onClose()
+  }
+
+  return <dialog
+    className="community-create-dialog"
+    ref={dialog}
+    aria-labelledby="community-create-title"
+    onCancel={event => { event.preventDefault(); onClose() }}
+    onClick={event => { if (event.target === event.currentTarget) onClose() }}
+  >
+    <form className="create-community-modal" onSubmit={submit}>
       <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={onClose} />
       <header className="modal-header community-create-header">
-        <button type="button" className="community-create-cancel" onClick={onClose}>{t('Batal')}</button>
-        <h2>{t('Buat ruang')}</h2>
-        <button className="button button-primary button-small" type="submit" disabled={!name.trim() || !description.trim()}>{t('Buat')}</button>
+        <button type="button" className="icon-button quiet" onClick={onClose} aria-label={t('Batal')}>
+          <X size={20} />
+        </button>
+        <h2 id="community-create-title">{t('Buat ruang')}</h2>
       </header>
       <div className="create-community-body">
-        <div className="community-create-intro"><p>{t('Buat tempat untuk percakapan yang punya satu benang merah.')}</p><span>{t('Pratinjau')}</span></div>
-        <article className="community-card community-create-preview">
-          <div className={'community-cover cover-color-' + color + ' ' + cover}>
-            <span className="cover-symbol"><PreviewIcon size={21} strokeWidth={1.8} /></span>
-            <span className="community-preview-motif-label">{motifLabel}</span>
-          </div>
-          <div className="community-card-body">
-            <div className="community-name-line"><h3>{name.trim() || t('Nama ruangmu')}</h3><span className="community-preview-badge">{t('Pratinjau')}</span></div>
-            <p>{description.trim() || t('Deskripsi ruang akan tampil di sini.')}</p>
-            <div className="community-meta"><span><UsersRound size={13} />1 {t('anggota')}</span><span><Sparkles size={13} />0 {t('cerita hari ini')}</span></div>
-          </div>
-        </article>
         <div className="community-create-fields">
-          <label className="form-label">{t('Nama ruang')}<input value={name} onChange={event => setName(event.target.value)} placeholder={t('Misalnya: Hidup di Kota')} maxLength={40} required /></label>
-          <label className="form-label">{t('Deskripsi')}<textarea value={description} onChange={event => setDescription(event.target.value)} placeholder={t('Apa yang ingin dibicarakan di sini?')} maxLength={180} rows={3} required /></label>
+          <label className="community-field">
+            {t('Nama ruang')}
+            <input
+              ref={nameInput}
+              value={name}
+              onChange={event => { setName(event.target.value); setNameError('') }}
+              placeholder={t('Misalnya: Hidup di Kota')}
+              maxLength={40}
+              autoComplete="off"
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? 'community-name-error' : undefined}
+              required
+            />
+          </label>
+          {nameError && <p id="community-name-error" className="community-field-error" role="alert">{nameError}</p>}
+          <label className="community-field">
+            <span className="community-field-heading">
+              {t('Deskripsi')}
+              <span aria-hidden="true">{description.length}/180</span>
+            </span>
+            <textarea
+              value={description}
+              onChange={event => setDescription(event.target.value)}
+              placeholder={t('Apa yang ingin dibicarakan di sini?')}
+              maxLength={180}
+              rows={3}
+              required
+            />
+          </label>
         </div>
-        <fieldset className="community-choice"><legend>{t('Ikon')}</legend><div className="community-icon-options">{communityIconChoices.map(choice => { const Icon = choice.Icon; return <button key={choice.id} type="button" className="community-icon-choice" data-selected={icon === choice.id} onClick={() => setIcon(choice.id)} aria-label={choice.label} aria-pressed={icon === choice.id} title={choice.label}><Icon size={19} /><small>{choice.label}</small></button> })}</div></fieldset>
-        <fieldset className="community-choice"><legend>{t('Warna tema')}</legend><div className="community-color-options">{communityColorChoices.map(choice => <button key={choice.id} type="button" className="community-color-choice" data-selected={color === choice.id} onClick={() => setColor(choice.id)} aria-label={choice.label} aria-pressed={color === choice.id}><span style={{ background: choice.color }} /><small>{choice.label}</small></button>)}</div></fieldset>
-        <fieldset className="community-choice"><legend>{t('Motif latar')}</legend><div className="community-motif-options">{communityMotifChoices.map(choice => <button key={choice.id} type="button" className={'community-cover community-motif-choice cover-color-' + color + ' ' + choice.id} data-selected={cover === choice.id} onClick={() => setCover(choice.id)} aria-pressed={cover === choice.id}><span className="cover-symbol"><PreviewIcon size={18} /></span><small>{choice.label}</small></button>)}</div></fieldset>
+        <section className="community-appearance" aria-labelledby="community-preview-title">
+          <h3 id="community-preview-title">{t('Pratinjau')}</h3>
+          <div className="community-create-preview community-card">
+            <div className={'community-cover cover-color-' + color + ' ' + cover}>
+              <span className="cover-symbol"><PreviewIcon size={21} strokeWidth={1.8} /></span>
+              <span className="cover-title">{name.trim() || t('Nama ruangmu')}</span>
+            </div>
+            {description.trim() && <p className="community-preview-description">{description.trim()}</p>}
+          </div>
+          <AppTabs label={t('Tampilan')} tabs={['Ikon', 'Warna tema', 'Motif latar']} value={appearance} onChange={setAppearance}>
+            {appearance === 'Ikon' && <fieldset className="community-choice community-icon-options">
+              <legend className="sr-only">{t('Ikon')}</legend>
+              {communityIconChoices.map(({ id, label, Icon }) => <label key={id} className="community-icon-choice">
+                <input className="sr-only" type="radio" name="community-icon" value={id} checked={icon === id} onChange={() => setIcon(id)} />
+                <Icon size={21} aria-hidden="true" />
+                <span>{t(label)}</span>
+              </label>)}
+            </fieldset>}
+            {appearance === 'Warna tema' && <fieldset className="community-choice community-color-options">
+              <legend className="sr-only">{t('Warna tema')}</legend>
+              {communityColorChoices.map(choice => <label key={choice.id} className="community-color-choice">
+                <input className="sr-only" type="radio" name="community-color" value={choice.id} checked={color === choice.id} onChange={() => setColor(choice.id)} />
+                <span className="community-swatch" style={{ backgroundColor: choice.color }} aria-hidden="true">
+                  {color === choice.id && <Check size={16} />}
+                </span>
+                <span>{t(choice.label)}</span>
+              </label>)}
+            </fieldset>}
+            {appearance === 'Motif latar' && <fieldset className="community-choice community-motif-options">
+              <legend className="sr-only">{t('Motif latar')}</legend>
+              {communityMotifChoices.map(choice => <label key={choice.id} className="community-motif-choice">
+                <input className="sr-only" type="radio" name="community-motif" value={choice.id} checked={cover === choice.id} onChange={() => setCover(choice.id)} />
+                <span className={'community-cover cover-color-' + color + ' ' + choice.id} aria-hidden="true" />
+                <span>{t(choice.label)}</span>
+              </label>)}
+            </fieldset>}
+          </AppTabs>
+        </section>
       </div>
-      <footer className="community-create-footer"><span>{t('Semua pilihan bisa diubah nanti.')}</span><button className="button button-primary" type="submit" disabled={!name.trim() || !description.trim()}>{t('Buat ruang')}</button></footer>
+      <footer className="community-create-footer">
+        <button className="button button-primary" type="submit" disabled={!ready}>{t('Buat ruang')}</button>
+      </footer>
     </form>
-  </div>
+  </dialog>
 }
 
 function PersonRow({ user, model }: { user: User; model: Model }) {
