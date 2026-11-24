@@ -53,11 +53,8 @@ export function WelcomePage({ calm }: { calm: boolean }) {
           transition={loop(5.5)}>
           <BrandMark size={39} />
         </motion.div>
-        <motion.div className="art-caption" {...reveal(.52, 10)}>
-          {t('hal yang belum sempat diucapkan,')}<br />{t('boleh mulai ditulis di sini.')}
-        </motion.div>
       </motion.div>
-      <footer><span className="welcome-footer-tagline">{t('Cerita layak didengar.')}</span><span>© 2026 LangitKode.id Studio</span></footer>
+      <footer><span>© 2026 LangitKode.id Studio</span></footer>
     </section>
 
     {/* Bagian tambahan disimpan untuk versi landing page yang dapat digulir.
