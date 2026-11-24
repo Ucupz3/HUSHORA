@@ -156,6 +156,49 @@ function AppFrame() {
   const allCommunities = useMemo(() => [...communities, ...customCommunities], [customCommunities])
 
   useEffect(() => {
+    const path = location.pathname
+    let pageTitle = t('Unsaid beranda')
+    if (path === '/home') pageTitle = t('Beranda')
+    else if (path === '/discover') pageTitle = t('Jelajahi')
+    else if (path === '/communities') pageTitle = t('Komunitas')
+    else if (path.startsWith('/communities/')) {
+      const slug = decodeURIComponent(path.slice('/communities/'.length))
+      pageTitle = allCommunities.find(community => community.slug === slug)?.name || t('Komunitas')
+    } else if (path === '/activity') pageTitle = t('Aktivitas')
+    else if (path === '/messages') pageTitle = t('Pesan')
+    else if (path === '/saved') pageTitle = t('Tersimpan')
+    else if (path === '/profile' || path.startsWith('/profile/')) {
+      const username = path.startsWith('/profile/') ? decodeURIComponent(path.slice('/profile/'.length)) : ''
+      pageTitle = Object.values(usersById).find(user => user.username === username)?.name || t('Profil')
+    } else if (path === '/settings') pageTitle = t('Pengaturan')
+    else if (path === '/drafts') pageTitle = t('Draft cerita')
+    else if (path.startsWith('/post/')) pageTitle = t('Thread')
+    else if (path === '/signin') pageTitle = t('Masuk')
+    else if (path === '/signup') pageTitle = t('Buat akun')
+    document.title = pageTitle === t('Unsaid beranda') ? 'Unsaid' : `${pageTitle} - unsaid`
+
+    const iconLink = document.querySelector<HTMLLinkElement>('link[rel~="icon"]')
+    if (!iconLink) return
+    const updateFavicon = () => {
+      const active = document.visibilityState === 'visible'
+      const monochrome = '#f8f7f5'
+      const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary-on-dark').trim() || '#ef9b86'
+      const glyph = active ? primary : monochrome
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#22201e"/><path d="M15 20.5A5.5 5.5 0 0 1 20.5 15h23A5.5 5.5 0 0 1 49 20.5v18a5.5 5.5 0 0 1-5.5 5.5H30l-10 7v-7h-.5a5.5 5.5 0 0 1-5.5-5.5z" fill="none" stroke="${glyph}" stroke-width="3" stroke-linejoin="round"/><circle cx="27.5" cy="29.5" r="2.3" fill="${glyph}"/><circle cx="36.5" cy="29.5" r="2.3" fill="${glyph}"/></svg>`
+      iconLink.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+    }
+    updateFavicon()
+    document.addEventListener('visibilitychange', updateFavicon)
+    window.addEventListener('focus', updateFavicon)
+    window.addEventListener('blur', updateFavicon)
+    return () => {
+      document.removeEventListener('visibilitychange', updateFavicon)
+      window.removeEventListener('focus', updateFavicon)
+      window.removeEventListener('blur', updateFavicon)
+    }
+  }, [location.pathname, allCommunities, usersById, primaryColor, t])
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.dataset.reduceMotion = String(calm)
     document.documentElement.dataset.reduceTransparency = 'false'
