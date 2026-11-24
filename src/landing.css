@@ -39,6 +39,7 @@
 :root[data-theme] .welcome-actions .button-primary { color: var(--bg); background: var(--text-strong); }
 :root[data-theme] .welcome-actions .button-primary:hover { background: var(--text); }
 .note-one { max-width: 12.5rem; }
+.welcome-page footer .welcome-footer-tagline { margin-right: auto; margin-left: 0; }
 
 @media (max-width: 760px) {
   body:has(.app-frame-blank) { padding-bottom: 0; }
@@ -86,7 +87,7 @@
     gap: .12rem .65rem;
     font-size: clamp(.64rem, 2.6vw, .8rem);
   }
-  .welcome-page footer span:last-child { flex-basis: 100%; text-align: right; }
+  .welcome-page footer { justify-content: space-between; }
 }
 @media (max-height: 620px) and (min-width: 761px) {
   .welcome-art { min-height: min(67svh, 410px); }
@@ -109,5 +110,4 @@
   }
   .welcome-copy h1 { font-size: clamp(2.45rem, 6.7vw, 3.05rem); }
   .welcome-page footer { grid-column: 1 / -1; }
-  .welcome-page footer span:last-child { flex-basis: auto; }
 }

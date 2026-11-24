@@ -24,6 +24,7 @@ export const english: Record<string, string> = {
   "Lampiran gagal disimpan. Silakan coba lagi.": "The attachment could not be saved. Try again.",
   "Lampiran tidak tersedia.": "Attachment unavailable.",
   "Ruang untuk pikiranmu": "Space for your thoughts",
+  "Cerita layak didengar.": "Stories deserve to be heard.",
   "Bagikan pikiran, ceritakan pengalaman, dan temukan orang-orang yang mengerti.": "Share your thoughts and experiences, and find people who understand.",
   "Jelajahi sebagai akun demo": "Explore with a demo account",
   "Ada yang pernah merasa begini juga?": "Has anyone else felt this way?",
