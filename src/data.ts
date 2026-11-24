@@ -138,16 +138,16 @@ export const seedPosts: Post[] = postCopy.map(([content, topic], index) => ({
 }))
 
 export const communities: Community[] = [
-  { id: 'c-cerita', name: 'Ruang Cerita', slug: 'ruangcerita', description: 'Cerita kecil, pikiran yang lama disimpan, dan hal-hal yang terasa lebih ringan setelah dibagikan.', members: 12840, postsToday: 82, topic: 'cerita', emoji: '◌', cover: 'cover-peach' },
-  { id: 'c-karier', name: 'Kerja & Arah', slug: 'kerjadanarah', description: 'Ngobrol soal kerja, ragu, pindah jalur, dan mencari cara hidup yang tetap terasa milik sendiri.', members: 9460, postsToday: 46, topic: 'karier', emoji: '↗', cover: 'cover-blue' },
-  { id: 'c-kuliah', name: 'Kehidupan Kampus', slug: 'kampus', description: 'Tempat singgah untuk cerita kuliah, tugas, organisasi, dan hidup di sela-sela semuanya.', members: 21300, postsToday: 103, topic: 'kuliah', emoji: '⌂', cover: 'cover-green' },
-  { id: 'c-film', name: 'Setelah Film', slug: 'setelahfilm', description: 'Film, serial, ending yang bikin diam lama, dan rekomendasi yang kepikiran terus.', members: 6870, postsToday: 28, topic: 'film', emoji: '▣', cover: 'cover-purple' },
-  { id: 'c-relasi', name: 'Tentang Kita', slug: 'tentangkita', description: 'Pertemanan, keluarga, hubungan, dan cara kita mencoba saling memahami.', members: 16200, postsToday: 67, topic: 'relasi', emoji: '♡', cover: 'cover-rose' },
-  { id: 'c-kopi', name: 'Meja Dekat Jendela', slug: 'mejajendela', description: 'Kopi, tempat kecil yang nyaman, dan obrolan yang tidak perlu cepat selesai.', members: 5320, postsToday: 31, topic: 'kopi', emoji: '☕', cover: 'cover-coffee' },
-  { id: 'c-teknologi', name: 'Teknologi Sehari-hari', slug: 'teksehari', description: 'Bahas teknologi dengan bahasa yang manusiawi, dari gadget sampai proyek iseng.', members: 11800, postsToday: 53, topic: 'teknologi', emoji: '⌘', cover: 'cover-ink' },
-  { id: 'c-keuangan', name: 'Uang Tanpa Malu', slug: 'uangtanpamalu', description: 'Belajar mengatur uang tanpa menghakimi perjalanan orang lain.', members: 7820, postsToday: 35, topic: 'keuangan', emoji: '◍', cover: 'cover-sand' },
-  { id: 'c-musik', name: 'Putar Lagi', slug: 'putarlagi', description: 'Lagu yang menemani, gigs kecil, album baru, dan playlist untuk berbagai suasana.', members: 10450, postsToday: 48, topic: 'musik', emoji: '♫', cover: 'cover-lilac' },
-  { id: 'c-jalan', name: 'Jalan Pulang', slug: 'jalanpulang', description: 'Sudut kota, perjalanan singkat, jalan kaki, dan tempat yang layak dikunjungi lagi.', members: 5980, postsToday: 26, topic: 'perjalanan', emoji: '⌁', cover: 'cover-sky' },
+  { id: 'c-cerita', name: 'Ruang Cerita', slug: 'ruangcerita', description: 'Cerita kecil, pikiran yang lama disimpan, dan hal-hal yang terasa lebih ringan setelah dibagikan.', members: 12840, postsToday: 82, topic: 'cerita', icon: 'message', color: 'coral', cover: 'motif-orbit' },
+  { id: 'c-karier', name: 'Kerja & Arah', slug: 'kerjadanarah', description: 'Ngobrol soal kerja, ragu, pindah jalur, dan mencari cara hidup yang tetap terasa milik sendiri.', members: 9460, postsToday: 46, topic: 'karier', icon: 'briefcase', color: 'blue', cover: 'motif-lines' },
+  { id: 'c-kuliah', name: 'Kehidupan Kampus', slug: 'kampus', description: 'Tempat singgah untuk cerita kuliah, tugas, organisasi, dan hidup di sela-sela semuanya.', members: 21300, postsToday: 103, topic: 'kuliah', icon: 'graduation', color: 'green', cover: 'motif-grid' },
+  { id: 'c-film', name: 'Setelah Film', slug: 'setelahfilm', description: 'Film, serial, ending yang bikin diam lama, dan rekomendasi yang kepikiran terus.', members: 6870, postsToday: 28, topic: 'film', icon: 'clapperboard', color: 'purple', cover: 'motif-frame' },
+  { id: 'c-relasi', name: 'Tentang Kita', slug: 'tentangkita', description: 'Pertemanan, keluarga, hubungan, dan cara kita mencoba saling memahami.', members: 16200, postsToday: 67, topic: 'relasi', icon: 'heart', color: 'rose', cover: 'motif-orbit' },
+  { id: 'c-kopi', name: 'Meja Dekat Jendela', slug: 'mejajendela', description: 'Kopi, tempat kecil yang nyaman, dan obrolan yang tidak perlu cepat selesai.', members: 5320, postsToday: 31, topic: 'kopi', icon: 'coffee', color: 'coffee', cover: 'motif-sun' },
+  { id: 'c-teknologi', name: 'Teknologi Sehari-hari', slug: 'teksehari', description: 'Bahas teknologi dengan bahasa yang manusiawi, dari gadget sampai proyek iseng.', members: 11800, postsToday: 53, topic: 'teknologi', icon: 'cpu', color: 'slate', cover: 'motif-grid' },
+  { id: 'c-keuangan', name: 'Uang Tanpa Malu', slug: 'uangtanpamalu', description: 'Belajar mengatur uang tanpa menghakimi perjalanan orang lain.', members: 7820, postsToday: 35, topic: 'keuangan', icon: 'wallet', color: 'sand', cover: 'motif-lines' },
+  { id: 'c-musik', name: 'Putar Lagi', slug: 'putarlagi', description: 'Lagu yang menemani, gigs kecil, album baru, dan playlist untuk berbagai suasana.', members: 10450, postsToday: 48, topic: 'musik', icon: 'music', color: 'lilac', cover: 'motif-waves' },
+  { id: 'c-jalan', name: 'Jalan Pulang', slug: 'jalanpulang', description: 'Sudut kota, perjalanan singkat, jalan kaki, dan tempat yang layak dikunjungi lagi.', members: 5980, postsToday: 26, topic: 'perjalanan', icon: 'map', color: 'sky', cover: 'motif-waves' },
 ]
 
 export const trendingTopics = [

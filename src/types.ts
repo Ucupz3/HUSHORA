@@ -59,8 +59,14 @@ export type Community = {
   members: number
   postsToday: number
   topic: string
-  emoji: string
+  /** Lucide icon key used for the community identity. */
+  icon?: string
+  /** Preset theme color key. */
+  color?: string
+  /** Background motif class, e.g. motif-orbit. */
   cover: string
+  /** Legacy saved value; new communities use an icon key instead. */
+  emoji?: string
 }
 
 export type ActivityItem = {
