@@ -117,6 +117,7 @@ function AppFrame() {
   const [blockedIds, setBlockedIds] = useState<string[]>(() => readStore('blocked', []))
   const [joinedIds, setJoinedIds] = useState<string[]>(() => readStore('joined', ['c-cerita', 'c-kuliah', 'c-relasi']))
   const [customCommunities, setCustomCommunities] = useState<Community[]>(() => readStore('custom-communities', []))
+  const [createCommunityOpen, setCreateCommunityOpen] = useState(false)
   const [activity, setActivity] = useState<ActivityItem[]>(() => readStore('activity', seedActivity))
   const [conversations, setConversations] = useState<Conversation[]>(() => readStore('conversations', seedConversations))
   const [drafts, setDrafts] = useState<Draft[]>(() => readStore('drafts', []))
@@ -420,6 +421,7 @@ function AppFrame() {
   const goToPost = (id: string) => navigate('/post/' + id)
   const model = {
     primaryColor, setPrimaryColor,
+    createCommunityOpen, setCreateCommunityOpen,
     posts, setPosts, usersById, currentUser, followedIds, mutedIds, blockedIds, joinedIds, activity, conversations, drafts,
     readingSize, setReadingSize, calm, communities: allCommunities, isOnline, installAvailable: Boolean(installPrompt), installApp,
     collections, savedCollections, profileEdit, setProfileEdit, unreadActivity, toast, setToast,
@@ -495,7 +497,7 @@ function AppFrame() {
         </Routes>
       </main>
       {!messagesOnly && <aside className="right-rail"><RightRail model={model} /></aside>}
-      <ReaderDock compose={() => openComposer()} unread={unreadActivity} />
+      <ReaderDock compose={() => openComposer()} contextAction={() => setCreateCommunityOpen(true)} contextLabel={t('Buat komunitas')} unread={unreadActivity} />
     </>}
     <AnimatePresence>{(composeOpen || profileModalOpen) && <motion.div
       key="editor" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -546,7 +548,7 @@ function RightRail({ model }: { model: Model }) {
       {suggestions.slice(0, 3).map((user: User) => <div className="suggest-row" key={user.id}><Link to={'/profile/' + user.username}><Avatar user={user} size="sm" /></Link><Link className="suggest-text" to={'/profile/' + user.username}><strong>{user.name}</strong><small>@{user.username}</small></Link><button className={'button button-small ' + (model.followedIds.includes(user.id) ? 'button-following' : 'button-outline')} onClick={() => model.toggleFollow(user.id)}>{model.followedIds.includes(user.id) ? t('Diikuti') : t('Ikuti')}</button></div>)}
     </section>
     <section className="rail-box rail-communities"><SectionLabel action={<button className="quiet-link" onClick={() => navigate('/communities')}>{t('Jelajahi')}</button>}>{t('Ruang untukmu')}</SectionLabel>
-      {model.communities.slice(0, 3).map((community: Community) => <Link key={community.id} to={'/communities/' + community.slug} className="rail-community"><span className={'community-stamp ' + community.cover}>{community.emoji}</span><span><strong>{community.name}</strong><small>{formatCount(community.members)} {t('anggota')}</small></span></Link>)}
+      {model.communities.slice(0, 3).map((community: Community) => { const visual = resolveCommunityVisual(community); const Icon = communityIcons[visual.icon] || MessageCircle; return <Link key={community.id} to={'/communities/' + community.slug} className="rail-community"><span className={'community-stamp cover-color-' + visual.color}><Icon size={16} /></span><span><strong>{community.name}</strong><small>{formatCount(community.members)} {t('anggota')}</small></span></Link> })}
     </section>
     <footer className="rail-footer"><span>{t('tentang')}</span><span>{t('pedoman komunitas')}</span><span>{t('privasi')}</span><span>© 2026 LangitKode.id Studio</span></footer>
   </div>
@@ -587,17 +589,16 @@ function DiscoverPage({ model }: { model: Model }) {
 function CommunitiesPage({ model }: { model: Model }) {
   const t = useT()
   const [tab, setTab] = useState('Untukmu')
-  const [showCreate, setShowCreate] = useState(false)
   const list = tab === 'Diikuti' ? model.communities.filter((item: Community) => model.joinedIds.includes(item.id)) : model.communities.filter((item: Community) => !model.communityQuery || (item.name + item.description + item.topic).toLowerCase().includes(model.communityQuery.toLowerCase()))
   return <>
-    <PageHeader title={t('Komunitas')} action={<button className="button button-outline button-small" onClick={() => setShowCreate(true)}><Plus size={16} />{t('Buat ruang')}</button>} />
+    <PageHeader title={t('Komunitas')} />
     <div className="discover-search community-search"><Search size={18} /><input value={model.communityQuery} onChange={(event) => model.setCommunityQuery(event.target.value)} placeholder={t('Cari komunitas')} /></div>
     <AppTabs label={t('Komunitas')} tabs={['Untukmu', {
       value: 'Diikuti', label: <>{t('Diikuti')} <span className="following-count">{model.joinedIds.length}</span></>,
     }]} value={tab} onChange={setTab}>
     {list.length ? <div className="community-grid">{list.map((community: Community) => <CommunityCard key={community.id} community={community} model={model} />)}</div> : <EmptyState Icon={UsersRound} title={tab === 'Diikuti' ? t('Belum ada komunitas diikuti') : t('Tidak ada komunitas ditemukan')} copy={tab === 'Diikuti' ? t('Gabung ke ruang yang terasa cocok denganmu.') : t('Coba kata kunci lain.')} />}
     </AppTabs>
-    {showCreate && <CreateCommunity onClose={() => setShowCreate(false)} onCreate={(name, description, icon, color, cover) => { model.createCommunity(name, description, icon, color, cover); setShowCreate(false) }} />}
+    {model.createCommunityOpen && <CreateCommunity onClose={() => model.setCreateCommunityOpen(false)} onCreate={(name, description, icon, color, cover) => { model.createCommunity(name, description, icon, color, cover); model.setCreateCommunityOpen(false) }} />}
   </>
 }
 
@@ -642,7 +643,7 @@ function CommunityPage({ model }: { model: Model }) {
   const visual = resolveCommunityVisual(community)
   const CommunityIcon = communityIcons[visual.icon] || MessageCircle
   return <>
-    <div className={'community-cover community-detail-cover cover-color-' + visual.color + ' ' + visual.cover}><Link className="cover-back" to="/communities"><ArrowLeft size={18} />{t('Semua komunitas')}</Link><span className="cover-symbol"><CommunityIcon size={26} strokeWidth={1.8} /></span></div>
+    <div className={'community-cover community-detail-cover cover-color-' + visual.color + ' ' + visual.cover}><Link className="cover-back" to="/communities"><ArrowLeft size={18} />{t('Semua komunitas')}</Link><span className="cover-symbol"><CommunityIcon size={26} strokeWidth={1.8} /></span><span className="cover-title">{community.name}</span></div>
     <div className="community-detail-heading"><div><h1>{community.name}</h1><span>unsaid.id/c/{community.slug}</span></div><button className={'button ' + (model.joinedIds.includes(community.id) ? 'button-following' : 'button-primary')} onClick={() => model.toggleCommunity(community.id)}>{model.joinedIds.includes(community.id) ? t('Diikuti') : t('Gabung ruang')}</button></div>
     <p className="community-detail-description">{community.description}</p>
     <div className="community-detail-stats"><span><strong>{formatCount(community.members)}</strong> {t('anggota')}</span><span><strong>{community.postsToday}</strong> {t('cerita hari ini')}</span><span>{t('Topik')} <strong>#{community.topic}</strong></span></div>
@@ -884,11 +885,40 @@ function CreateCommunity({ onClose, onCreate }: { onClose: () => void; onCreate:
   const [icon, setIcon] = useState('message')
   const [color, setColor] = useState('coral')
   const [cover, setCover] = useState('motif-orbit')
-  return <div className="modal-backdrop nested-modal" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}><form className="create-community-modal" onSubmit={(event) => { event.preventDefault(); onCreate(name, description, icon, color, cover) }}><header className="modal-header"><button type="button" className="icon-button quiet" onClick={onClose} aria-label={t('Tutup')}><X size={19} /></button><h2>{t('Buat ruang baru')}</h2><span /></header><div className="create-community-body"><p>{t('Buat tempat untuk percakapan yang punya satu benang merah.')}</p><label className="form-label">{t('Nama ruang')}<input value={name} onChange={(event) => setName(event.target.value)} placeholder={t('Misalnya: Hidup di Kota')} maxLength={40} required /></label><label className="form-label">{t('Deskripsi')}<textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t('Apa yang ingin dibicarakan di sini?')} maxLength={180} rows={3} required /></label>
-    <fieldset className="community-choice"><legend>{t('Pilih ikon')}</legend><div className="community-icon-options">{communityIconChoices.map(choice => { const Icon = choice.Icon; return <button key={choice.id} type="button" className="community-icon-choice" data-selected={icon === choice.id} onClick={() => setIcon(choice.id)} aria-label={choice.label} aria-pressed={icon === choice.id}><Icon size={19} /></button> })}</div></fieldset>
-    <fieldset className="community-choice"><legend>{t('Warna tema')}</legend><div className="community-color-options">{communityColorChoices.map(choice => <button key={choice.id} type="button" className="community-color-choice" data-selected={color === choice.id} onClick={() => setColor(choice.id)} aria-label={choice.label} aria-pressed={color === choice.id}><span style={{ background: choice.color }} /><small>{choice.label}</small></button>)}</div></fieldset>
-    <fieldset className="community-choice"><legend>{t('Motif latar')}</legend><div className="community-motif-options">{communityMotifChoices.map(choice => <button key={choice.id} type="button" className={'community-cover community-motif-choice cover-color-' + color + ' ' + choice.id} data-selected={cover === choice.id} onClick={() => setCover(choice.id)} aria-pressed={cover === choice.id}><span className="cover-symbol">{(() => { const Icon = communityIcons[icon]; return <Icon size={18} /> })()}</span><small>{choice.label}</small></button>)}</div></fieldset>
-    <button className="button button-primary full-button" type="submit">{t('Buat komunitas')}</button></div></form></div>
+  const PreviewIcon = communityIcons[icon] || MessageCircle
+  const motifLabel = communityMotifChoices.find(choice => choice.id === cover)?.label || t('Orbit')
+  return <div className="modal-backdrop nested-modal community-create-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    <form className="create-community-modal" onSubmit={event => { event.preventDefault(); onCreate(name, description, icon, color, cover) }}>
+      <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={onClose} />
+      <header className="modal-header community-create-header">
+        <button type="button" className="community-create-cancel" onClick={onClose}>{t('Batal')}</button>
+        <h2>{t('Buat ruang')}</h2>
+        <button className="button button-primary button-small" type="submit" disabled={!name.trim() || !description.trim()}>{t('Buat')}</button>
+      </header>
+      <div className="create-community-body">
+        <div className="community-create-intro"><p>{t('Buat tempat untuk percakapan yang punya satu benang merah.')}</p><span>{t('Pratinjau')}</span></div>
+        <article className="community-card community-create-preview">
+          <div className={'community-cover cover-color-' + color + ' ' + cover}>
+            <span className="cover-symbol"><PreviewIcon size={21} strokeWidth={1.8} /></span>
+            <span className="community-preview-motif-label">{motifLabel}</span>
+          </div>
+          <div className="community-card-body">
+            <div className="community-name-line"><h3>{name.trim() || t('Nama ruangmu')}</h3><span className="community-preview-badge">{t('Pratinjau')}</span></div>
+            <p>{description.trim() || t('Deskripsi ruang akan tampil di sini.')}</p>
+            <div className="community-meta"><span><UsersRound size={13} />1 {t('anggota')}</span><span><Sparkles size={13} />0 {t('cerita hari ini')}</span></div>
+          </div>
+        </article>
+        <div className="community-create-fields">
+          <label className="form-label">{t('Nama ruang')}<input value={name} onChange={event => setName(event.target.value)} placeholder={t('Misalnya: Hidup di Kota')} maxLength={40} required /></label>
+          <label className="form-label">{t('Deskripsi')}<textarea value={description} onChange={event => setDescription(event.target.value)} placeholder={t('Apa yang ingin dibicarakan di sini?')} maxLength={180} rows={3} required /></label>
+        </div>
+        <fieldset className="community-choice"><legend>{t('Ikon')}</legend><div className="community-icon-options">{communityIconChoices.map(choice => { const Icon = choice.Icon; return <button key={choice.id} type="button" className="community-icon-choice" data-selected={icon === choice.id} onClick={() => setIcon(choice.id)} aria-label={choice.label} aria-pressed={icon === choice.id} title={choice.label}><Icon size={19} /><small>{choice.label}</small></button> })}</div></fieldset>
+        <fieldset className="community-choice"><legend>{t('Warna tema')}</legend><div className="community-color-options">{communityColorChoices.map(choice => <button key={choice.id} type="button" className="community-color-choice" data-selected={color === choice.id} onClick={() => setColor(choice.id)} aria-label={choice.label} aria-pressed={color === choice.id}><span style={{ background: choice.color }} /><small>{choice.label}</small></button>)}</div></fieldset>
+        <fieldset className="community-choice"><legend>{t('Motif latar')}</legend><div className="community-motif-options">{communityMotifChoices.map(choice => <button key={choice.id} type="button" className={'community-cover community-motif-choice cover-color-' + color + ' ' + choice.id} data-selected={cover === choice.id} onClick={() => setCover(choice.id)} aria-pressed={cover === choice.id}><span className="cover-symbol"><PreviewIcon size={18} /></span><small>{choice.label}</small></button>)}</div></fieldset>
+      </div>
+      <footer className="community-create-footer"><span>{t('Semua pilihan bisa diubah nanti.')}</span><button className="button button-primary" type="submit" disabled={!name.trim() || !description.trim()}>{t('Buat ruang')}</button></footer>
+    </form>
+  </div>
 }
 
 function PersonRow({ user, model }: { user: User; model: Model }) {

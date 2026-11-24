@@ -13,8 +13,8 @@ export function SwipeDismissGrip({ onDismiss, label }: SwipeDismissGripProps) {
 
   useEffect(() => {
     const handle = grip.current
-    const sheet = handle?.closest<HTMLElement>('.composer-modal, .send-story-dialog')
-    const header = sheet?.querySelector<HTMLElement>('.composer-header, .send-story-header')
+    const sheet = handle?.closest<HTMLElement>('.composer-modal, .send-story-dialog, .create-community-modal')
+    const header = sheet?.querySelector<HTMLElement>('.composer-header, .send-story-header, .community-create-header')
     if (!handle || !sheet) return
 
     let gesture: { id: number; startY: number; startX: number; lastY: number; lastTime: number } | undefined

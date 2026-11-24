@@ -73,7 +73,9 @@ export function SettingSwitch({ title, checked, onChange }: {
     aria-label={title} aria-checked={checked} onClick={onChange}><i /></button>
 }
 
-export function ReaderDock({ compose, unread }: { compose: () => void; unread: number }) {
+export function ReaderDock({ compose, unread, contextAction, contextLabel }: {
+  compose: () => void; unread: number; contextAction?: () => void; contextLabel?: string
+}) {
   const t = useT()
   const glass = useContext(EffectsContext)
   const mobile = useMediaQuery('(max-width: 760px)')
@@ -82,7 +84,9 @@ export function ReaderDock({ compose, unread }: { compose: () => void; unread: n
   const dock = useRef<HTMLElement>(null)
   const didDrag = useRef(false)
   const pointerStart = useRef({ x: 0, y: 0 })
-  const autoHide = pathname.replace(/\/+$/, '').toLowerCase() === '/home'
+  const route = pathname.replace(/\/+$/, '').toLowerCase()
+  const isCommunities = route === '/communities'
+  const autoHide = route === '/home' || isCommunities
   const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
@@ -132,6 +136,7 @@ export function ReaderDock({ compose, unread }: { compose: () => void; unread: n
   }, [key, mobile, autoHide])
 
   if (!mobile) return null
+  const contextualAction = isCommunities && contextAction ? contextAction : compose
   const tabs = [
     { to: '/home', label: t('Beranda'), icon: <Home size={23} /> },
     { to: '/messages', label: t('Pesan'), icon: <MessageCircle size={23} /> },
@@ -140,7 +145,7 @@ export function ReaderDock({ compose, unread }: { compose: () => void; unread: n
   ]
   const section = '/' + pathname.split('/')[1]
   const selected = section === '/post' ? '/home' : section
-  const label = t('Buat postingan')
+  const label = isCommunities && contextAction ? (contextLabel || t('Buat komunitas')) : t('Buat postingan')
   const dockHidden = hidden && autoHide
   const glisseTabs = [
     ...tabs.slice(0, 2).map(({ to, label, icon }) => ({ value: to, label, icon })),
@@ -152,7 +157,7 @@ export function ReaderDock({ compose, unread }: { compose: () => void; unread: n
     <nav ref={dock} className="reader-dock" aria-label={t('Navigasi bawah')} data-hidden={dockHidden} data-glass={glass}>
       <TabBar className="reader-dock-tabs" items={glisseTabs} value={selected}
         onValueChange={value => {
-          if (value === 'compose') { if (!didDrag.current) compose(); return }
+          if (value === 'compose') { if (!didDrag.current) contextualAction(); return }
           navigate(value)
         }}
         onPointerDownCapture={event => { didDrag.current = false; pointerStart.current = { x: event.clientX, y: event.clientY } }}
@@ -169,7 +174,7 @@ export function ReaderDock({ compose, unread }: { compose: () => void; unread: n
       {glass && <Glass className="reader-compose-fab-glass" aria-hidden="true" />}
       <ReaderButton className="reader-compose-button" variant="glass"
         icon={<Plus size={25} aria-hidden="true" />} aria-label={label}
-        tabIndex={dockHidden ? undefined : -1} onClick={compose} />
+        tabIndex={dockHidden ? undefined : -1} onClick={contextualAction} />
     </div>}
   </>
 }
