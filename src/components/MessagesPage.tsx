@@ -10,6 +10,7 @@ import { useT, useTimeLabel } from '../language'
 import type { ChatAttachment, ChatMessage, Conversation, Post, User } from '../types'
 import { ChoiceBar } from './ReaderControls'
 import { Avatar } from './ui'
+import { SwipeDismissGrip } from './SwipeDismissGrip'
 
 type Props = {
   conversations: Conversation[]
@@ -112,6 +113,7 @@ function NewMessageDialog({ people, onClose, onSelect, calm }: {
         dialog.current?.close()
         onSelect(recipient)
       }}>
+      <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={() => dialog.current?.close()} />
       <header className="send-story-header">
         <h2 id="new-message-title">{t('Pesan baru')}</h2>
         <button type="button" className="icon-button quiet" aria-label={t('Tutup')}

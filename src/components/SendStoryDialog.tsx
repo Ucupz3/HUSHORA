@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Link2, Search, Send, X } from 'lucide-react'
 import type { Post, User } from '../types'
 import { Avatar } from './ui'
+import { SwipeDismissGrip } from './SwipeDismissGrip'
 
 type Props = {
   post: Post
@@ -48,6 +49,7 @@ export function SendStoryDialog({ post, recipients, onSend, onClose, onCopied }:
   return <dialog ref={dialog} className="send-story-dialog" aria-labelledby="send-story-title"
     onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
     <div className="send-story-inner">
+      <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={() => dialog.current?.close()} />
       <header className="send-story-header">
         <div><h2 id="send-story-title">{t('Kirim cerita')}</h2><p>{post.content || post.poll?.question || getTrack(post.musicId)?.title || t('Cerita dengan lampiran')}</p></div>
         <button type="button" className="icon-button quiet" aria-label={t('Tutup Kirim cerita')}

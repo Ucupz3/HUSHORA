@@ -64,45 +64,49 @@ export default function PostCard({ post, showTopic = true, usersById, onLike, on
 
   return (
     <article className="post-card" aria-label={t('Postingan dari ') + (post.anonymous ? t('Seseorang') : author.name)}>
-      <div className="post-topline">
-        {post.anonymous ? <span className="avatar avatar-md anonymous-avatar" aria-label={t('Akun anonim')}>?</span> : <Link className="avatar-button" to={'/profile/' + author.username} aria-label={t('Buka profil ') + author.name}><Avatar user={author} /></Link>}
-        <div className="post-byline">
-          {post.anonymous ? <span className="name-button">{t('Seseorang')}</span> : <Link className="name-button" to={'/profile/' + author.username}>{author.name}{author.verified && <span className="verified"><Check size={10} strokeWidth={3} /></span>}</Link>}
-          <span className="muted">{post.anonymous ? '@anonim' : '@' + author.username}</span>
-          <span className="meta-dot">·</span><span className="muted">{timeLabel(post.createdAt)}</span>
+      <div className="post-layout">
+        {post.anonymous ? <span className="avatar avatar-md anonymous-avatar post-avatar" aria-label={t('Akun anonim')}>?</span> : <Link className="avatar-button post-avatar" to={'/profile/' + author.username} aria-label={t('Buka profil ') + author.name}><Avatar user={author} /></Link>}
+        <div className="post-main">
+          <div className="post-topline">
+            <div className="post-byline">
+              {post.anonymous ? <span className="name-button">{t('Seseorang')}</span> : <Link className="name-button" to={'/profile/' + author.username}>{author.name}{author.verified && <span className="verified"><Check size={10} strokeWidth={3} /></span>}</Link>}
+              <span className="muted">{post.anonymous ? '@anonim' : '@' + author.username}</span>
+              <span className="meta-dot">·</span><span className="muted">{timeLabel(post.createdAt)}</span>
+            </div>
+            <Menu className="post-action-menu" aria-label={t('Menu postingan')} icon={<Ellipsis size={19} />} items={menuItems} />
+          </div>
+
+          {showTopic && post.topic && <button className="topic-chip" onClick={() => onOpen(post.id)}>#{post.topic}</button>}
+          <div className="post-body" onClick={() => onOpen(post.id)}>
+            {content && <p>{content}{long && <button className="text-link" onClick={(event) => { event.stopPropagation(); setExpanded((value) => !value) }}>{expanded ? t(' lebih sedikit') : t(' baca selengkapnya')}</button>}</p>}
+            {track && <PostMusic track={track} />}
+            {post.media && <StoryPhoto src={post.media} alt={t(post.mediaAlt || 'Foto yang dibagikan')} />}
+          </div>
+
+          {post.poll && <div className="poll-card">
+            <div className="poll-question">{post.poll.question}</div>
+            <div className="poll-options">
+              {post.poll.options.map((option) => {
+                const selected = post.poll?.votedOptionId === option.id
+                const percentage = totalVotes ? Math.round(option.votes / totalVotes * 100) : 0
+                return <button key={option.id} className={'poll-option ' + (selected ? 'poll-option-selected' : '')} onClick={() => onVote(post.id, option.id)}>
+                  <span className="poll-fill" style={{ width: post.poll?.votedOptionId ? percentage + '%' : '0%' }} />
+                  <span className="poll-option-label">{option.label}{selected && <Check size={14} />}</span>
+                  {post.poll?.votedOptionId && <span className="poll-percent">{percentage}%</span>}
+                </button>
+              })}
+            </div>
+            <div className="poll-foot"><span>{post.poll.votedOptionId ? totalVotes + t(' suara') : t('Pilih satu jawaban')}</span><span>· {t(post.poll.closesAt)}</span></div>
+          </div>}
+
+          <div className="post-actions">
+            <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.liked} className={'post-action ' + (post.liked ? 'action-liked' : '')} onClick={() => onLike(post.id)} aria-label={post.liked ? t('Batal suka') : t('Suka cerita')}><Heart size={18} fill={post.liked ? 'currentColor' : 'none'} /><span>{formatCount(post.likes)}</span></motion.button>
+            <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} className="post-action" onClick={() => onReply(post.id)} aria-label={t('Balas')}><MessageCircle size={18} /><span>{formatCount(post.replyCount)}</span></motion.button>
+            <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.reposted} className={'post-action ' + (post.reposted ? 'action-reposted' : '')} onClick={() => onRepost(post.id)} aria-label={t('Bagikan ulang')}><Repeat2 size={18} /><span>{formatCount(post.reposts)}</span></motion.button>
+            <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} className="post-action" onClick={() => onShare(post.id)} aria-label={t('Kirim cerita')}><Send size={18} /></motion.button>
+            <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.bookmarked} className={'post-action ' + (post.bookmarked ? 'action-saved' : '')} onClick={() => onBookmark(post.id)} aria-label={post.bookmarked ? t('Hapus tersimpan') : t('Simpan')}><Bookmark size={18} fill={post.bookmarked ? 'currentColor' : 'none'} /></motion.button>
+          </div>
         </div>
-        <Menu className="post-action-menu" aria-label={t('Menu postingan')} icon={<Ellipsis size={19} />} items={menuItems} />
-      </div>
-
-      {showTopic && post.topic && <button className="topic-chip" onClick={() => onOpen(post.id)}>#{post.topic}</button>}
-      <div className="post-body" onClick={() => onOpen(post.id)}>
-        {content && <p>{content}{long && <button className="text-link" onClick={(event) => { event.stopPropagation(); setExpanded((value) => !value) }}>{expanded ? t(' lebih sedikit') : t(' baca selengkapnya')}</button>}</p>}
-        {track && <PostMusic track={track} />}
-        {post.media && <StoryPhoto src={post.media} alt={t(post.mediaAlt || 'Foto yang dibagikan')} />}
-      </div>
-
-      {post.poll && <div className="poll-card">
-        <div className="poll-question">{post.poll.question}</div>
-        <div className="poll-options">
-          {post.poll.options.map((option) => {
-            const selected = post.poll?.votedOptionId === option.id
-            const percentage = totalVotes ? Math.round(option.votes / totalVotes * 100) : 0
-            return <button key={option.id} className={'poll-option ' + (selected ? 'poll-option-selected' : '')} onClick={() => onVote(post.id, option.id)}>
-              <span className="poll-fill" style={{ width: post.poll?.votedOptionId ? percentage + '%' : '0%' }} />
-              <span className="poll-option-label">{option.label}{selected && <Check size={14} />}</span>
-              {post.poll?.votedOptionId && <span className="poll-percent">{percentage}%</span>}
-            </button>
-          })}
-        </div>
-        <div className="poll-foot"><span>{post.poll.votedOptionId ? totalVotes + t(' suara') : t('Pilih satu jawaban')}</span><span>· {t(post.poll.closesAt)}</span></div>
-      </div>}
-
-      <div className="post-actions">
-        <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.liked} className={'post-action ' + (post.liked ? 'action-liked' : '')} onClick={() => onLike(post.id)} aria-label={post.liked ? t('Batal suka') : t('Suka cerita')}><Heart size={18} fill={post.liked ? 'currentColor' : 'none'} /><span>{formatCount(post.likes)}</span></motion.button>
-        <button className="post-action" onClick={() => onReply(post.id)} aria-label={t('Balas')}><MessageCircle size={18} /><span>{formatCount(post.replyCount)}</span></button>
-        <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.reposted} className={'post-action ' + (post.reposted ? 'action-reposted' : '')} onClick={() => onRepost(post.id)} aria-label={t('Bagikan ulang')}><Repeat2 size={18} /><span>{formatCount(post.reposts)}</span></motion.button>
-        <button className="post-action" onClick={() => onShare(post.id)} aria-label={t('Kirim cerita')}><Send size={18} /></button>
-        <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.bookmarked} className={'post-action ' + (post.bookmarked ? 'action-saved' : '')} onClick={() => onBookmark(post.id)} aria-label={post.bookmarked ? t('Hapus tersimpan') : t('Simpan')}><Bookmark size={18} fill={post.bookmarked ? 'currentColor' : 'none'} /></motion.button>
       </div>
     </article>
   )

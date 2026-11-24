@@ -64,8 +64,7 @@ button, select { font-family: inherit; }
 .post-byline .muted, .post-action { font-size: .875rem; }
 .main-column .post-actions { justify-content: flex-start; gap: .3rem; margin-top: .25rem; }
 .post-action { min-width: 44px; min-height: 44px; padding-inline: 4px; border-radius: 1rem; font-variant-numeric: tabular-nums; }
-.post-action:hover, .tool-button:hover { background: var(--surface-soft); }
-.post-action.action-liked:hover { background: var(--accent-soft); }
+.tool-button:hover { background: var(--surface-soft); }
 .section-label, .rail-box .section-label { font-size: 1rem; }
 .right-rail { min-width: 0; }
 .suggest-text strong, .rail-community strong { font-size: .9375rem; }
