@@ -591,7 +591,7 @@ function CommunitiesPage({ model }: { model: Model }) {
   const [tab, setTab] = useState('Untukmu')
   const list = tab === 'Diikuti' ? model.communities.filter((item: Community) => model.joinedIds.includes(item.id)) : model.communities.filter((item: Community) => !model.communityQuery || (item.name + item.description + item.topic).toLowerCase().includes(model.communityQuery.toLowerCase()))
   return <>
-    <PageHeader title={t('Komunitas')} action={<button className="button button-primary button-small community-create-desktop" onClick={() => model.setCreateCommunityOpen(true)}><Plus size={17} />{t('Buat komunitas')}</button>} />
+    <PageHeader title={t('Komunitas')} action={<button className="icon-button quiet community-create-desktop" onClick={() => model.setCreateCommunityOpen(true)} aria-label={t('Buat komunitas')} title={t('Buat komunitas')}><Plus size={19} /></button>} />
     <div className="discover-search community-search"><Search size={18} /><input value={model.communityQuery} onChange={(event) => model.setCommunityQuery(event.target.value)} placeholder={t('Cari komunitas')} /></div>
     <AppTabs label={t('Komunitas')} tabs={['Untukmu', {
       value: 'Diikuti', label: <>{t('Diikuti')} <span className="following-count">{model.joinedIds.length}</span></>,

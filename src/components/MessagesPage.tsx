@@ -137,7 +137,6 @@ export function MessagesPage(props: Props) {
               <button className="conversation-row" aria-current={selectedId === conversation.id ? 'true' : undefined}
                 onPointerDown={event => beginLongPress(event, conversation.id)} onPointerMove={trackLongPress}
                 onPointerUp={endLongPress} onPointerCancel={endLongPress}
-                onContextMenu={event => { event.preventDefault(); longPressTriggered.current = true; setContextConversationId(conversation.id) }}
                 onClick={() => { if (longPressTriggered.current) { longPressTriggered.current = false; return }; openConversation(conversation.id) }}>
                 <span className="online-avatar-wrap"><Avatar user={user} />{user.online && <i className="online-dot" />}</span>
                 <span className="conversation-content">

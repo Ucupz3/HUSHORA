@@ -28,10 +28,9 @@
 .inbox-tools, .message-inbox-tabs { flex: none; }
 .conversation-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .conversation-row-wrap { position: relative; }
-.conversation-row { position: relative; padding-right: 3.2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.conversation-row { position: relative; padding-right: .75rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .conversation-menu { position: absolute; z-index: 2; top: 50%; right: .55rem; margin: 0; transform: translateY(-50%); }
-.conversation-menu > .lg-button[data-icon='only'] { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; background: var(--surface-soft); opacity: 0; transition: opacity .15s ease; }
-.conversation-row-wrap:hover .conversation-menu > .lg-button[data-icon='only'], .conversation-menu > .lg-button[aria-expanded='true'] { opacity: 1; }
+.conversation-menu > .lg-button[data-icon='only'] { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; background: var(--surface-soft); visibility: hidden; opacity: 0; pointer-events: none; }
 .conversation-pin { flex: none; color: var(--muted); }
 .conversation-row[aria-current='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
 .chat-panel {
@@ -106,8 +105,6 @@ a.chat-file:hover { text-decoration: underline; }
   .messages-heading { min-height: 48px; padding: 0; border: 0; }
   .messages-heading h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .messages-heading .icon-button { width: 42px; height: 42px; }
-  .conversation-row { padding-right: .75rem; }
-  .conversation-menu > .lg-button[data-icon='only'] { opacity: 0 !important; pointer-events: none; }
   .conversation-menu .lg-menu-card { position: fixed; top: auto; right: .65rem; bottom: calc(4.85rem + env(safe-area-inset-bottom)); left: .65rem; width: auto; max-height: min(70dvh, 34rem); overflow-y: auto; transform-origin: bottom center; }
   .chat-header { min-height: 3.45rem; padding-inline: .5rem; }
   .chat-person { padding-top: .5rem; }
