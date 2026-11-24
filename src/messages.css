@@ -95,10 +95,10 @@ a.chat-file:hover { text-decoration: underline; }
     height: calc(100dvh - 53px - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
   .conversation-list, .chat-panel { height: 100%; }
-  .inbox-tools { display: flex; flex-direction: row-reverse; align-items: center; padding: .55rem .65rem .35rem .75rem; gap: .45rem; }
-  .inbox-tools .message-search { flex: 1; min-width: 0; margin: 0; }
-  .messages-heading { min-height: 0; padding: 0; border: 0; }
-  .messages-heading h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .inbox-tools { display: flex; flex-direction: column; align-items: stretch; padding: .45rem .85rem .35rem; gap: .35rem; }
+  .inbox-tools .message-search { flex: none; min-width: 0; margin: 0; }
+  .messages-heading { min-height: 48px; padding: 0; border: 0; }
+  .messages-heading h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .messages-heading .icon-button { width: 42px; height: 42px; }
   .chat-header { min-height: 3.45rem; padding-inline: .5rem; }
   .chat-person { padding-top: .5rem; }

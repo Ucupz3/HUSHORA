@@ -96,7 +96,6 @@ button, select { font-family: inherit; }
 }
 :root[data-reduce-transparency='true'] .modal-backdrop { background: var(--bg); }
 @media (max-width: 760px) {
-  .reader-heading { display: none; }
   .main-column > .page-header:has(> button) { display: flex; justify-content: space-between; min-height: 58px; padding-inline: 18px; }
   .post-card { padding: 1rem 1rem .4rem; }
   .post-body, .poll-card, .post-actions, .topic-chip { margin-left: 0; }
