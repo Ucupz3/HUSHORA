@@ -59,22 +59,28 @@
   height: auto;
   animation: landing-orbit-sway 10s ease-in-out infinite;
 }
-.landing-flow-lane { color: var(--accent); }
-.landing-flow-lane-1 { color: var(--landing-mint); }
-.landing-flow-lane-2 { color: var(--landing-gold); }
-.landing-flow-track, .landing-flow-signal { stroke: currentColor; vector-effect: non-scaling-stroke; }
-.landing-flow-track { stroke-width: 1; opacity: .26; }
-.landing-flow-signal {
-  stroke-width: 2;
+.landing-flow-line {
+  --flow-ink: var(--accent);
+  --flow-phase: 0s;
+  stroke: var(--flow-ink);
+  stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-dasharray: 16 84;
-  animation: landing-flow-run 6s linear infinite;
+  vector-effect: non-scaling-stroke;
+  transform-box: view-box;
+  transform-origin: center;
+  opacity: .45;
+  animation: landing-flow-fade 6s ease-in-out var(--flow-phase) infinite,
+    landing-flow-wave 6s ease-in-out var(--flow-phase) infinite;
 }
-.landing-flow-lane-1 .landing-flow-signal { stroke-dashoffset: -9; animation-delay: -.45s; }
-.landing-flow-lane-2 .landing-flow-signal { stroke-dashoffset: -19; animation-delay: -.9s; }
-@keyframes landing-flow-run {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -100; }
+.landing-flow-line-1 { --flow-ink: var(--landing-mint); --flow-phase: -4s; }
+.landing-flow-line-2 { --flow-ink: var(--landing-gold); --flow-phase: -2s; }
+@keyframes landing-flow-fade {
+  0%, 100% { opacity: .9; }
+  33.333%, 66.667% { opacity: .2; }
+}
+@keyframes landing-flow-wave {
+  0%, 100% { transform: scale(1.015, .975); }
+  50% { transform: scale(.985, 1.045); }
 }
 @keyframes landing-orbit-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
 @keyframes landing-mark-float {
@@ -219,7 +225,7 @@
   width: min(100%, 32rem);
 }
 .landing-flow-close { width: 100%; height: auto; }
-.landing-flow-close .landing-flow-signal { stroke-dasharray: 22 78; animation-duration: 4.8s; }
+.landing-flow-close .landing-flow-line { stroke-width: 2; }
 .landing-close-mark {
   position: absolute;
   display: grid;
@@ -238,10 +244,10 @@
 .app-frame-blank:has(.welcome-page), .blank-route:has(.welcome-page) { min-height: 100svh; }
 @media (max-width: 760px) {
   body:has(.app-frame-blank) { padding-bottom: 0; }
-  .welcome-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.4rem; padding-top: calc(7rem + env(safe-area-inset-top)); padding-bottom: 4.5rem; }
-  .landing-header { grid-template-columns: 1fr auto; row-gap: .55rem; inset-block-start: calc(1rem + env(safe-area-inset-top)); }
-  .landing-header nav { grid-row: 2; grid-column: 1 / -1; }
-  .landing-header nav a, .landing-header-signin { display: inline-flex; align-items: center; min-height: 36px; }
+  .welcome-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.4rem; padding-top: calc(5.25rem + env(safe-area-inset-top)); padding-bottom: 4.5rem; }
+  .landing-header { grid-template-columns: 1fr auto; inset-block-start: calc(1rem + env(safe-area-inset-top)); }
+  .landing-header nav { display: none; }
+  .landing-header-signin { min-height: 44px; }
   .welcome-copy h1 { font-size: clamp(2.55rem, 10.8vw, 4.5rem); margin: .65rem 0 .6rem; }
   .welcome-copy > p { max-width: 37ch; margin: 0; line-height: 1.5; }
   .welcome-actions { margin-top: 1rem; }
@@ -259,6 +265,6 @@
   html:has(.landing-site) { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome-art .art-mark, .art-note, .landing-flow-hero, .landing-flow-signal,
+  .welcome-art .art-mark, .art-note, .landing-flow-hero, .landing-flow-line,
   .landing-sketch-pencil, .landing-sketch-message, .landing-sketch-response { animation: none; }
 }

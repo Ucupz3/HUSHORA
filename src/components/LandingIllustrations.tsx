@@ -17,10 +17,7 @@ export function LandingFlow({ closing = false }: { closing?: boolean }) {
 
   return <svg className={closing ? 'landing-flow landing-flow-close' : 'landing-flow landing-flow-hero'}
     viewBox={closing ? '0 0 500 150' : '0 0 400 360'} fill="none" aria-hidden="true">
-    {paths.map((path, index) => <g key={path} className={'landing-flow-lane landing-flow-lane-' + index}>
-      <path className="landing-flow-track" d={path} />
-      <path className="landing-flow-signal" d={path} pathLength="100" />
-    </g>)}
+    {paths.map((path, index) => <path key={path} className={'landing-flow-line landing-flow-line-' + index} d={path} />)}
   </svg>
 }
 
