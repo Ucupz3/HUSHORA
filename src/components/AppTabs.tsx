@@ -21,7 +21,6 @@ export function AppTabs({ label, tabs, value, onChange, className, children }: A
   const choices = tabs.map(tab => typeof tab === 'string' ? { value: tab, label: t(tab) } : tab)
   const selected = Math.max(0, choices.findIndex(tab => tab.value === value))
   const panelId = id + '-panel'
-  const [direction, setDirection] = useState(1)
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches)
   const [dragTargetX, setDragTargetX] = useState<number | null>(null)
   const pendingTab = useRef<number | null>(null)
@@ -36,7 +35,6 @@ export function AppTabs({ label, tabs, value, onChange, className, children }: A
 
   function selectIndex(next: number) {
     if (next === selected) return
-    setDirection(next > selected ? 1 : -1)
     onChange(choices[next].value)
   }
 
@@ -50,7 +48,6 @@ export function AppTabs({ label, tabs, value, onChange, className, children }: A
       return
     }
 
-    setDirection(direction)
     pendingTab.current = next
     setDragTargetX(direction > 0 ? -Math.max(window.innerWidth, 360) : Math.max(window.innerWidth, 360))
   }
@@ -96,7 +93,7 @@ export function AppTabs({ label, tabs, value, onChange, className, children }: A
           onChange(choices[next].value)
         } else if (dragTargetX === 0) setDragTargetX(null)
       }}
-      initial={{ x: isMobile ? direction * 22 : 0 }}
+      initial={false}
       transition={{ type: 'spring', stiffness: 360, damping: 34 }}>
       {children}
     </motion.div>
