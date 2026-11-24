@@ -403,12 +403,13 @@ button, select { font-family: inherit; }
 
 @media (max-width: 760px) {
   .mobile-header > .icon-button { width: 44px; height: 44px; }
-  .main-column > .home-tabs {
+  .main-column > .app-tabs {
     position: sticky;
     z-index: 9;
     top: calc(53px + env(safe-area-inset-top));
     background: var(--glass);
     backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
   }
   .main-column .profile-header-actions { padding-top: 1.15rem; }
 }
