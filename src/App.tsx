@@ -364,6 +364,19 @@ function AppFrame() {
     setSelectedConversationId(conversationId)
     setConversations((old) => old.map((conversation) => conversation.id === conversationId ? { ...conversation, unread: 0 } : conversation))
   }
+  const toggleConversationPinned = (conversationId: string) => setConversations(old => old.map(conversation => conversation.id === conversationId ? { ...conversation, pinned: !conversation.pinned } : conversation))
+  const toggleConversationMuted = (conversationId: string) => setConversations(old => old.map(conversation => conversation.id === conversationId ? { ...conversation, muted: !conversation.muted } : conversation))
+  const deleteConversation = (conversationId: string) => {
+    setConversations(old => old.filter(conversation => conversation.id !== conversationId))
+    setSelectedConversationId(selected => selected === conversationId ? '' : selected)
+    setToast(t('Percakapan dihapus dari inbox'))
+  }
+  const blockConversationParticipant = (userId: string) => {
+    setSelectedConversationId('')
+    blockAuthor(userId)
+  }
+  const markConversationUnread = (conversationId: string) => setConversations(old => old.map(conversation => conversation.id === conversationId ? { ...conversation, unread: Math.max(1, conversation.unread) } : conversation))
+  const markConversationRead = (conversationId: string) => setConversations(old => old.map(conversation => conversation.id === conversationId ? { ...conversation, unread: 0 } : conversation))
   const startConversation = (participantId: string) => {
     const existing = conversations.find((conversation) => conversation.participantId === participantId)
     if (existing) { openConversation(existing.id); return }
@@ -468,6 +481,9 @@ function AppFrame() {
           <Route path="/messages" element={<Suspense fallback={<PageSkeleton kind="messages" />}><MessagesPage conversations={conversations} usersById={usersById}
             posts={posts} currentUserId={currentUserId} blockedIds={blockedIds} selectedId={selectedConversationId}
             openConversation={openConversation} closeConversation={() => setSelectedConversationId('')}
+            toggleConversationPinned={toggleConversationPinned} toggleConversationMuted={toggleConversationMuted}
+            deleteConversation={deleteConversation} blockParticipant={blockConversationParticipant}
+            markConversationUnread={markConversationUnread} markConversationRead={markConversationRead}
             startConversation={startConversation} sendMessage={sendMessage} calm={calm} /></Suspense>} />
           <Route path="/saved" element={<SavedPage model={model} />} />
           <Route path="/profile" element={<ProfilePage model={model} />} />

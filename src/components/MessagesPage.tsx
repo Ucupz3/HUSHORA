@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, FormEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { motion } from 'motion/react'
 import { Menu } from 'glisse'
-import { ArrowLeft, Check, ChevronRight, FileText, ImagePlus, MessageSquareText, MoreHorizontal, PenLine, Plus, Search, Send, UserRound, X } from 'lucide-react'
+import type { MenuEntry } from 'glisse'
+import { ArrowLeft, Ban, Bell, BellOff, Check, ChevronRight, FileText, ImagePlus, Mail, MessageSquareText, MoreHorizontal, PenLine, Pin, Plus, Search, Send, Trash2, UserRound, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { readChatAttachment, saveChatAttachment } from '../chatAttachments'
 import { getTrack } from '../music'
@@ -23,19 +24,30 @@ type Props = {
   closeConversation: () => void
   startConversation: (id: string) => void
   sendMessage: (id: string, text: string, attachment?: ChatAttachment) => void
+  toggleConversationPinned: (id: string) => void
+  toggleConversationMuted: (id: string) => void
+  deleteConversation: (id: string) => void
+  blockParticipant: (userId: string) => void
+  markConversationUnread: (id: string) => void
+  markConversationRead: (id: string) => void
   calm: boolean
 }
 
 export function MessagesPage(props: Props) {
   const {
     conversations, usersById, currentUserId, blockedIds, selectedId, openConversation,
-    closeConversation, startConversation, calm,
+    closeConversation, startConversation, calm, toggleConversationPinned, toggleConversationMuted,
+    deleteConversation, blockParticipant, markConversationUnread, markConversationRead,
   } = props
   const t = useT()
   const timeLabel = useTimeLabel()
   const [inbox, setInbox] = useState('Inbox')
   const [search, setSearch] = useState('')
   const [newMessage, setNewMessage] = useState(false)
+  const [contextConversationId, setContextConversationId] = useState('')
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const longPressTriggered = useRef(false)
+  const navigate = useNavigate()
   const available = conversations.filter(item => usersById[item.participantId] && !blockedIds.includes(item.participantId))
   const selected = available.find(item => item.id === selectedId)
   const query = search.trim().toLowerCase()
@@ -43,8 +55,51 @@ export function MessagesPage(props: Props) {
     const user = usersById[participantId]
     return [user.name, user.username, ...messages.flatMap(message => [message.text, message.attachment?.name ?? ''])]
       .some(value => value.toLowerCase().includes(query))
-  })
+  }).sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
   const people = Object.values(usersById).filter(user => user.id !== currentUserId && !blockedIds.includes(user.id))
+
+  const menuFor = (conversation: Conversation): MenuEntry[] => {
+    const user = usersById[conversation.participantId]
+    return [
+      { label: t('Lihat profil'), icon: <UserRound size={17} />, onSelect: () => navigate('/profile/' + user.username) },
+      { label: conversation.unread ? t('Tandai sudah dibaca') : t('Tandai belum dibaca'), icon: <Mail size={17} />, onSelect: () => conversation.unread ? markConversationRead(conversation.id) : markConversationUnread(conversation.id) },
+      { label: conversation.pinned ? t('Lepas sematan') : t('Sematkan percakapan'), icon: <Pin size={17} />, onSelect: () => toggleConversationPinned(conversation.id) },
+      { label: conversation.muted ? t('Aktifkan notifikasi') : t('Heningkan notifikasi'), icon: conversation.muted ? <Bell size={17} /> : <BellOff size={17} />, onSelect: () => toggleConversationMuted(conversation.id) },
+      'separator',
+      { label: t('Blokir akun'), icon: <Ban size={17} />, destructive: true, onSelect: () => blockParticipant(conversation.participantId) },
+      { label: t('Hapus percakapan'), icon: <Trash2 size={17} />, destructive: true, onSelect: () => deleteConversation(conversation.id) },
+    ]
+  }
+
+  const beginLongPress = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
+    if (event.pointerType !== 'touch') return
+    longPressTriggered.current = false
+    if (longPressTimer.current) clearTimeout(longPressTimer.current)
+    const startX = event.clientX
+    const startY = event.clientY
+    longPressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true
+      setContextConversationId(id)
+      if ('vibrate' in navigator) navigator.vibrate?.(12)
+    }, 480)
+    event.currentTarget.dataset.pressX = String(startX)
+    event.currentTarget.dataset.pressY = String(startY)
+  }
+
+  const trackLongPress = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!longPressTimer.current) return
+    const startX = Number(event.currentTarget.dataset.pressX || event.clientX)
+    const startY = Number(event.currentTarget.dataset.pressY || event.clientY)
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) {
+      clearTimeout(longPressTimer.current)
+      longPressTimer.current = null
+    }
+  }
+
+  const endLongPress = () => {
+    if (longPressTimer.current) clearTimeout(longPressTimer.current)
+    longPressTimer.current = null
+  }
 
   return <div className={'messages-layout' + (selected ? ' messages-chat-open' : '')}>
     <aside className="conversation-list" aria-label={t('Kotak masuk')}>
@@ -68,21 +123,34 @@ export function MessagesPage(props: Props) {
             const user = usersById[conversation.participantId]
             const last = conversation.messages[conversation.messages.length - 1]
             const preview = last?.sharedPostId ? t('Membagikan cerita') : last?.text || last?.attachment?.name || t('Mulai percakapan')
-            return <button key={conversation.id} className="conversation-row"
-              aria-current={selectedId === conversation.id ? 'true' : undefined}
-              onClick={() => openConversation(conversation.id)}>
-              <span className="online-avatar-wrap"><Avatar user={user} />{user.online && <i className="online-dot" />}</span>
-              <span className="conversation-content">
-                <span className="conversation-name"><strong>{user.name}</strong><small>{last && timeLabel(last.createdAt)}</small></span>
-                <span className="conversation-preview">{last?.senderId === currentUserId && t('Kamu: ')}{preview}</span>
-              </span>
-              {conversation.unread > 0 && <i className="conversation-unread" />}
-            </button>
+            return <div key={conversation.id} className="conversation-row-wrap">
+              <button className="conversation-row" aria-current={selectedId === conversation.id ? 'true' : undefined}
+                onPointerDown={event => beginLongPress(event, conversation.id)} onPointerMove={trackLongPress}
+                onPointerUp={endLongPress} onPointerCancel={endLongPress}
+                onContextMenu={event => { event.preventDefault(); longPressTriggered.current = true; setContextConversationId(conversation.id) }}
+                onClick={() => { if (longPressTriggered.current) { longPressTriggered.current = false; return }; openConversation(conversation.id) }}>
+                <span className="online-avatar-wrap"><Avatar user={user} />{user.online && <i className="online-dot" />}</span>
+                <span className="conversation-content">
+                  <span className="conversation-name"><strong>{user.name}</strong><small>{last && timeLabel(last.createdAt)}</small></span>
+                  <span className="conversation-preview">{last?.senderId === currentUserId && t('Kamu: ')}{preview}</span>
+                </span>
+                {conversation.pinned && <Pin className="conversation-pin" size={14} aria-label={t('Disematkan')} />}
+                {conversation.unread > 0 && <i className="conversation-unread" />}
+              </button>
+              <Menu className="conversation-menu post-action-menu" aria-label={t('Opsi percakapan')} icon={<MoreHorizontal size={18} />} items={menuFor(conversation)} />
+              {contextConversationId === conversation.id && <><button className="conversation-context-scrim" type="button" aria-label={t('Tutup menu')} onClick={() => setContextConversationId('')} /><div className="conversation-context-menu" role="menu" aria-label={t('Opsi percakapan')}>
+                <div className="conversation-context-heading">{user.name}</div>
+                {menuFor(conversation).map((item, index) => item === 'separator' ? <span key={'separator-' + index} className="conversation-context-separator" /> :
+                  <button key={index} type="button" role="menuitem" className={item.destructive ? 'is-destructive' : ''} onClick={() => { setContextConversationId(''); item.onSelect?.() }}>
+                    {item.icon}<span>{item.label}</span>
+                  </button>)}
+              </div></>}
+            </div>
           }) : <p className="inbox-empty">{t('Belum ada percakapan yang cocok.')}</p>}
       </div>
     </aside>
     <section className="chat-panel" aria-label={t('Percakapan')}>
-      {selected ? <Chat key={selected.id} {...props} conversation={selected} participant={usersById[selected.participantId]} /> :
+      {selected ? <Chat key={selected.id} {...props} conversation={selected} participant={usersById[selected.participantId]} conversationMenu={menuFor(selected)} /> :
         <div className="chat-empty">
           <span className="chat-empty-icon"><MessageSquareText size={24} /></span>
           <h2>{t('Obrolan terasa lebih baik, pelan-pelan.')}</h2>
@@ -137,8 +205,8 @@ function NewMessageDialog({ people, onClose, onSelect, calm }: {
   </dialog>
 }
 
-function Chat({ conversation, participant, posts, currentUserId, closeConversation, sendMessage }: Props & {
-  conversation: Conversation; participant: User
+function Chat({ conversation, participant, posts, currentUserId, closeConversation, sendMessage, conversationMenu }: Props & {
+  conversation: Conversation; participant: User; conversationMenu: MenuEntry[]
 }) {
   const t = useT()
   const timeLabel = useTimeLabel()
@@ -194,7 +262,7 @@ function Chat({ conversation, participant, posts, currentUserId, closeConversati
       <Avatar user={participant} size="sm" />
       <div><strong>{participant.name}</strong><small>{participant.online ? t('Sedang aktif') : '@' + participant.username}</small></div>
       <Menu className="chat-more post-action-menu" aria-label={t('Opsi percakapan')} icon={<MoreHorizontal size={19} />}
-        items={[{ label: t('Lihat profil'), icon: <UserRound size={18} />, onSelect: () => navigate(profile) }]} />
+        items={conversationMenu} />
     </header>
     <div className="chat-messages" ref={messageLog} role="log" aria-label={t('Riwayat pesan')}>
       <div className="chat-person"><Avatar user={participant} size="lg" /><strong>{participant.name}</strong>

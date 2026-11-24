@@ -96,6 +96,8 @@ export type Conversation = {
   participantId: string
   messages: ChatMessage[]
   unread: number
+  pinned?: boolean
+  muted?: boolean
 }
 
 export type Draft = { id: string; content: string; createdAt: string; musicId?: string }
