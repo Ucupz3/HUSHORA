@@ -4,13 +4,10 @@
   z-index: 90;
   display: grid;
   place-items: center;
-  background: #f8f7f5;
-  color: #242321;
+  background: #121211;
+  color: #f6f4ef;
   font: 750 1.7rem/1.2 system-ui, sans-serif;
   transition: opacity 160ms ease-out;
-}
-@media (prefers-color-scheme: dark) {
-  .startup { background: #121211; color: #f6f4ef; }
 }
 .startup[data-theme='light'] { background: #f8f7f5; color: #242321; }
 .startup[data-theme='dark'] { background: #121211; color: #f6f4ef; }

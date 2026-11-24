@@ -97,8 +97,7 @@ button, select { font-family: inherit; }
 :root[data-reduce-transparency='true'] .modal-backdrop { background: var(--bg); }
 @media (max-width: 760px) {
   .reader-heading { display: none; }
-  .main-column > .page-header:has(> button) { display: flex; justify-content: flex-end; min-height: 50px; }
-  .main-column > .page-header:has(> button) h1 { display: none; }
+  .main-column > .page-header:has(> button) { display: flex; justify-content: space-between; min-height: 58px; padding-inline: 18px; }
   .post-card { padding: 1rem 1rem .4rem; }
   .post-body, .poll-card, .post-actions, .topic-chip { margin-left: 0; }
   .post-byline .name-button { font-size: 1rem; }
@@ -212,8 +211,6 @@ button, select { font-family: inherit; }
   .reader-segments.lg-segmented { --lg-tab-width: clamp(4.8rem, 21vw, 6rem); }
   .community-grid .community-card { grid-template-columns: 72px minmax(0,1fr); }
   .community-name-line { flex-wrap: wrap; }
-  .theme-choice { position: relative; }
-  .theme-choice svg:last-child { margin-left: 0; position: static; }
 }
 @media (max-width: 360px) {
   .reader-segments.lg-segmented { --lg-tab-width: 4.5rem; }

@@ -15,12 +15,12 @@ import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom'
 import {
   ArrowDownUp, ArrowLeft, Ban, Bell, Bookmark, Check, ChevronDown, ChevronRight, Compass, Hash, Home,
-  ImagePlus, MessageCircle, MessageSquareText, Moon, MoreHorizontal, Plus, Search, Send, Settings2,
-  ShieldCheck, Sparkles, Sun, UsersRound, X, PenLine, CircleHelp, Heart, CalendarDays,
-  PanelLeftClose, UserRound, Clock3, Eye, EyeOff, Monitor, Trash2, FileText, LogOut, CircleCheck, Music2,
+  ImagePlus, MessageCircle, MessageSquareText, MoreHorizontal, Plus, Search, Send, Settings2,
+  ShieldCheck, Sparkles, UsersRound, X, PenLine, CircleHelp, Heart, CalendarDays,
+  PanelLeftClose, UserRound, Clock3, Eye, EyeOff, Trash2, FileText, LogOut, CircleCheck, Music2,
   BarChart3, Smile, Link2, BookmarkPlus, Inbox, CheckCheck, AtSign, Ellipsis,
 } from 'lucide-react'
-import type { ActivityItem, ChatAttachment, ChatMessage, Community, Conversation, Draft, Post, Reply, ThemePreference, User } from './types'
+import type { ActivityItem, ChatAttachment, ChatMessage, Community, Conversation, Draft, Post, Reply, User } from './types'
 import { addDemoThread, communities, currentUserId, seedActivity, seedConversations, seedPosts, suggestedUserIds, trendingTopics, users } from './data'
 import PostCard from './components/PostCard'
 import { Avatar, EmptyState, SectionLabel, Toast, Wordmark } from './components/ui'
@@ -63,7 +63,7 @@ function AppFrame() {
   useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
-  const [theme, setTheme] = useState<ThemePreference>(() => readStore('theme', 'dark'))
+  const theme = 'dark'
   const [primaryColor, setPrimaryColor] = useState<string>(() => readStore('primary-color', primaryColors[0].id))
   const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const calm = systemMotion
@@ -123,16 +123,9 @@ function AppFrame() {
   const allCommunities = useMemo(() => [...communities, ...customCommunities], [customCommunities])
 
   useEffect(() => {
-    const applyTheme = () => {
-      const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-      document.documentElement.dataset.reduceMotion = String(calm)
-      document.documentElement.dataset.reduceTransparency = 'false'
-    }
-    applyTheme()
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    media.addEventListener('change', applyTheme)
-    return () => media.removeEventListener('change', applyTheme)
+    document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.reduceMotion = String(calm)
+    document.documentElement.dataset.reduceTransparency = 'false'
   }, [theme, calm])
   useEffect(() => {
     const updateOnline = () => setIsOnline(navigator.onLine)
@@ -147,7 +140,6 @@ function AppFrame() {
     }
   }, [])
 
-  useEffect(() => { writeStore('theme', theme) }, [theme])
   useEffect(() => { writeStore('posts', posts) }, [posts])
   useEffect(() => { writeStore('following', followedIds) }, [followedIds])
   useEffect(() => { writeStore('muted', mutedIds) }, [mutedIds])
@@ -382,7 +374,7 @@ function AppFrame() {
   }
   const goToPost = (id: string) => navigate('/post/' + id)
   const model = {
-    theme, setTheme, primaryColor, setPrimaryColor,
+    primaryColor, setPrimaryColor,
     posts, setPosts, usersById, currentUser, followedIds, mutedIds, blockedIds, joinedIds, activity, conversations, drafts,
     readingSize, setReadingSize, calm, communities: allCommunities, isOnline, installAvailable: Boolean(installPrompt), installApp,
     collections, savedCollections, profileEdit, setProfileEdit, unreadActivity, toast, setToast,
@@ -551,7 +543,6 @@ function CommunitiesPage({ model }: { model: Model }) {
   const list = tab === 'Diikuti' ? model.communities.filter((item: Community) => model.joinedIds.includes(item.id)) : model.communities.filter((item: Community) => !model.communityQuery || (item.name + item.description + item.topic).toLowerCase().includes(model.communityQuery.toLowerCase()))
   return <>
     <PageHeader title={t('Komunitas')} action={<button className="button button-outline button-small" onClick={() => setShowCreate(true)}><Plus size={16} />{t('Buat ruang')}</button>} />
-    <div className="community-hero"><div className="hero-mark"><UsersRound size={19} /></div><div><strong>{t('Temukan orang yang nyambung.')}</strong><p>{t('Ruang kecil untuk percakapan yang terasa lebih dekat.')}</p></div></div>
     <div className="discover-search community-search"><Search size={18} /><input value={model.communityQuery} onChange={(event) => model.setCommunityQuery(event.target.value)} placeholder={t('Cari komunitas')} /></div>
     <AppTabs label={t('Komunitas')} tabs={['Untukmu', {
       value: 'Diikuti', label: <>{t('Diikuti')} <span className="following-count">{model.joinedIds.length}</span></>,
@@ -664,8 +655,6 @@ function ProfilePage({ model }: { model: Model }) {
 
 function SettingsPage({ model }: { model: Model }) {
   const t = useT()
-  const themes = [{ id: 'light', label: t('Terang'), Icon: Sun }, { id: 'dark', label: t('Gelap'), Icon: Moon }, { id: 'system', label: t('Sistem'), Icon: Monitor }] as const
-  const selectedTheme = themes.find(theme => theme.id === model.theme) ?? themes[2]
   return <>
     <PageHeader title={t('Pengaturan')} />
     <div className="settings-intro"><span className="settings-avatar"><Settings2 size={18} /></span><div><h2>{t('Atur Unsaid sesuai caramu.')}</h2><p>{t('Preferensi ini tersimpan di perangkat ini.')}</p></div></div>
@@ -675,12 +664,6 @@ function SettingsPage({ model }: { model: Model }) {
         <ChoiceBar label={t('Ukuran teks cerita')} choices={['Standar', 'Besar', 'Ekstra']}
           value={model.readingSize} onChange={model.setReadingSize} />
         <p className="reading-sample">Kadang pengen ke coffee shop sendirian. Cuma pengen duduk aja.</p>
-      </div>
-      <div className="settings-theme-control">
-        <h4>{t('Tema')}</h4>
-        <GlisseMenu className="settings-theme-menu" aria-label={t('Tema') + ': ' + selectedTheme.label}
-          icon={<span className="settings-theme-trigger"><selectedTheme.Icon size={17} />{selectedTheme.label}<ChevronDown size={16} /></span>}
-          items={themes.map(({ id, label, Icon }) => ({ label: <span className="settings-theme-option"><Icon size={16} />{label}{model.theme === id && <Check size={15} />}</span>, onSelect: () => model.setTheme(id) }))} />
       </div>
       <fieldset className="primary-palette">
         <legend>{t('Warna utama')}</legend>

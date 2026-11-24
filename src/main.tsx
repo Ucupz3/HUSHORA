@@ -13,9 +13,8 @@ const startup = document.getElementById('startup')
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 try {
   if (startup) {
-    const theme = JSON.parse(localStorage.getItem('unsaid:theme') ?? '"dark"')
-    const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    startup.dataset.theme = dark ? 'dark' : 'light'
+    const dark = true
+    startup.dataset.theme = 'dark'
     startup.dataset.calm = String(reduceMotion.matches)
     const paletteId = JSON.parse(localStorage.getItem('unsaid:primary-color') ?? '"terracotta"')
     const palette = primaryColors.find(color => color.id === paletteId) ?? primaryColors[0]
