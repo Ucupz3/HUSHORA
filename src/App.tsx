@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig, useScroll, useTransform } from 'motion/react'
 import { ChoiceBar, LanguageDropdown, EffectsContext, ReaderButton, ReaderDock, useMediaQuery } from './components/ReaderControls'
 import { AppTabs } from './components/AppTabs'
 import { BrandSpinner, FeedLoadStage, PageSkeleton } from './components/Loading'
@@ -591,7 +591,7 @@ function CommunitiesPage({ model }: { model: Model }) {
   const [tab, setTab] = useState('Untukmu')
   const list = tab === 'Diikuti' ? model.communities.filter((item: Community) => model.joinedIds.includes(item.id)) : model.communities.filter((item: Community) => !model.communityQuery || (item.name + item.description + item.topic).toLowerCase().includes(model.communityQuery.toLowerCase()))
   return <>
-    <PageHeader title={t('Komunitas')} />
+    <PageHeader title={t('Komunitas')} action={<button className="button button-primary button-small community-create-desktop" onClick={() => model.setCreateCommunityOpen(true)}><Plus size={17} />{t('Buat komunitas')}</button>} />
     <div className="discover-search community-search"><Search size={18} /><input value={model.communityQuery} onChange={(event) => model.setCommunityQuery(event.target.value)} placeholder={t('Cari komunitas')} /></div>
     <AppTabs label={t('Komunitas')} tabs={['Untukmu', {
       value: 'Diikuti', label: <>{t('Diikuti')} <span className="following-count">{model.joinedIds.length}</span></>,
@@ -627,8 +627,8 @@ function CommunityCard({ community, model, compact = false }: { community: Commu
   const visual = resolveCommunityVisual(community)
   const CommunityIcon = communityIcons[visual.icon] || MessageCircle
   return <article className={'community-card ' + (compact ? 'community-card-compact' : '')}>
-    <Link to={'/communities/' + community.slug} className={'community-cover cover-color-' + visual.color + ' ' + visual.cover} aria-label={community.name}><span className="cover-symbol"><CommunityIcon size={21} strokeWidth={1.8} /></span></Link>
-    <div className="community-card-body"><div className="community-name-line"><Link to={'/communities/' + community.slug}><h3>{community.name}</h3></Link><button className={'button button-small ' + (model.joinedIds.includes(community.id) ? 'button-following' : 'button-outline')} onClick={() => model.toggleCommunity(community.id)}>{model.joinedIds.includes(community.id) ? t('Diikuti') : t('Gabung')}</button></div>
+    <Link to={'/communities/' + community.slug} className={'community-cover cover-color-' + visual.color + ' ' + visual.cover} aria-label={community.name}><span className="cover-symbol"><CommunityIcon size={21} strokeWidth={1.8} /></span><span className="cover-title">{community.name}</span></Link>
+    <div className="community-card-body"><div className="community-name-line"><Link to={'/communities/' + community.slug}><h3>{community.name}</h3></Link><button className={'button button-small ' + (model.joinedIds.includes(community.id) ? 'button-following' : 'button-primary')} onClick={() => model.toggleCommunity(community.id)}>{model.joinedIds.includes(community.id) ? t('Diikuti') : t('Gabung')}</button></div>
       <p>{community.description}</p><div className="community-meta"><span><UsersRound size={13} />{formatCount(community.members)} {t('anggota')}</span><span><Sparkles size={13} />{community.postsToday} {t('cerita hari ini')}</span></div>
     </div>
   </article>
@@ -637,13 +637,16 @@ function CommunityCard({ community, model, compact = false }: { community: Commu
 function CommunityPage({ model }: { model: Model }) {
   const t = useT()
   const { slug = '' } = useParams()
+  const coverRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: coverRef, offset: ['start start', 'end start'] })
+  const coverParallax = useTransform(scrollYProgress, [0, 1], [0, 16])
   const community = model.communities.find((item: Community) => item.slug === slug)
   const posts = community ? model.posts.filter((post: Post) => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId) && (post.communityId === community.id || post.topic === community.topic)) : []
   if (!community) return <EmptyState Icon={UsersRound} title={t('Ruang tidak ditemukan')} copy={t('Komunitas ini mungkin sudah tidak tersedia.')} />
   const visual = resolveCommunityVisual(community)
   const CommunityIcon = communityIcons[visual.icon] || MessageCircle
   return <>
-    <div className={'community-cover community-detail-cover cover-color-' + visual.color + ' ' + visual.cover}><Link className="cover-back" to="/communities"><ArrowLeft size={18} />{t('Semua komunitas')}</Link><span className="cover-symbol"><CommunityIcon size={26} strokeWidth={1.8} /></span><span className="cover-title">{community.name}</span></div>
+    <div ref={coverRef} className={'community-cover community-detail-cover cover-color-' + visual.color + ' ' + visual.cover}><motion.span className="community-cover-parallax" style={{ y: coverParallax }} aria-hidden="true" /><Link className="cover-back" to="/communities"><ArrowLeft size={18} />{t('Semua komunitas')}</Link><span className="cover-symbol"><CommunityIcon size={21} strokeWidth={1.8} /></span><span className="cover-title">{community.name}</span></div>
     <div className="community-detail-heading"><div><h1>{community.name}</h1><span>unsaid.id/c/{community.slug}</span></div><button className={'button ' + (model.joinedIds.includes(community.id) ? 'button-following' : 'button-primary')} onClick={() => model.toggleCommunity(community.id)}>{model.joinedIds.includes(community.id) ? t('Diikuti') : t('Gabung ruang')}</button></div>
     <p className="community-detail-description">{community.description}</p>
     <div className="community-detail-stats"><span><strong>{formatCount(community.members)}</strong> {t('anggota')}</span><span><strong>{community.postsToday}</strong> {t('cerita hari ini')}</span><span>{t('Topik')} <strong>#{community.topic}</strong></span></div>
