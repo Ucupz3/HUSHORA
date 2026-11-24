@@ -192,9 +192,11 @@
 .composer-footer .char-count { margin: 0 .4rem; }
 
 @media (max-width: 760px) {
-  .swipe-dismiss-grip { display: flex; flex: 0 0 22px; align-items: center; justify-content: center; width: 100%; touch-action: none; cursor: grab; }
+  .swipe-dismiss-grip { display: flex; flex: 0 0 30px; align-items: center; justify-content: center; width: 100%; touch-action: none; cursor: grab; }
   .swipe-dismiss-grip span { display: block; width: 38px; height: 4px; border-radius: 999px; background: var(--line-strong); }
   .swipe-dragging { transition: none !important; }
+  .swipe-dismissing { transition: translate .17s ease-in !important; pointer-events: none; }
+  .composer-header, .send-story-header { touch-action: pan-x; cursor: grab; }
   .composer-modal:not(.swipe-dragging), .send-story-dialog:not(.swipe-dragging) { transition: translate .22s cubic-bezier(.2,.8,.2,1); }
   .modal-backdrop:has(.composer-modal) { display: block; padding: 0; background: var(--bg); backdrop-filter: none; }
   .composer-modal { width: 100%; height: 100dvh; max-height: 100dvh; min-height: 0; border: 0; border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top); }

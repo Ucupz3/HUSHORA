@@ -1,50 +1,87 @@
-import { useRef } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef } from 'react'
 
 type SwipeDismissGripProps = {
   onDismiss: () => void
   label: string
 }
 
-/** A small mobile-only drag handle that dismisses its containing sheet. */
+/** Mobile sheet handle: drag from the grip or header to dismiss. */
 export function SwipeDismissGrip({ onDismiss, label }: SwipeDismissGripProps) {
-  const gesture = useRef<{ startY: number; startX: number; lastY: number; lastTime: number; sheet: HTMLElement } | null>(null)
+  const grip = useRef<HTMLDivElement>(null)
+  const dismiss = useRef(onDismiss)
+  dismiss.current = onDismiss
 
-  function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!window.matchMedia('(max-width: 760px)').matches || event.button !== 0) return
-    const sheet = event.currentTarget.closest<HTMLElement>('.composer-modal, .send-story-dialog')
-    if (!sheet) return
-    gesture.current = { startY: event.clientY, startX: event.clientX, lastY: event.clientY, lastTime: performance.now(), sheet }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
+  useEffect(() => {
+    const handle = grip.current
+    const sheet = handle?.closest<HTMLElement>('.composer-modal, .send-story-dialog')
+    const header = sheet?.querySelector<HTMLElement>('.composer-header, .send-story-header')
+    if (!handle || !sheet) return
 
-  function pointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const active = gesture.current
-    if (!active) return
-    const dx = event.clientX - active.startX
-    const dy = event.clientY - active.startY
-    if (Math.abs(dx) > Math.abs(dy) || dy < 0) return
-    active.sheet.classList.add('swipe-dragging')
-    active.sheet.style.setProperty('--swipe-offset', `${Math.min(dy, 180)}px`)
-    active.lastY = event.clientY
-    active.lastTime = performance.now()
-  }
+    let gesture: { id: number; startY: number; startX: number; lastY: number; lastTime: number } | undefined
+    let closeTimer = 0
 
-  function finish(event: ReactPointerEvent<HTMLDivElement>, cancel = false) {
-    const active = gesture.current
-    if (!active) return
-    gesture.current = null
-    const dy = event.clientY - active.startY
-    const dx = event.clientX - active.startX
-    const velocity = (event.clientY - active.lastY) / Math.max(1, performance.now() - active.lastTime)
-    active.sheet.classList.remove('swipe-dragging')
-    active.sheet.style.removeProperty('--swipe-offset')
-    if (!cancel && dy >= 0 && Math.abs(dy) > Math.abs(dx) && (dy > 88 || (dy > 42 && velocity > .55))) onDismiss()
-  }
+    const pointerDown = (event: PointerEvent) => {
+      if (!window.matchMedia('(max-width: 760px)').matches || event.button !== 0) return
+      if (event.currentTarget === header && (event.target as HTMLElement).closest('button, a, input, textarea, select, [role="button"]')) return
+      gesture = { id: event.pointerId, startY: event.clientY, startX: event.clientX, lastY: event.clientY, lastTime: performance.now() }
+      ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+    }
 
-  return <div className="swipe-dismiss-grip" aria-label={label} role="button" tabIndex={-1}
-    onPointerDown={pointerDown} onPointerMove={pointerMove}
-    onPointerUp={event => finish(event)} onPointerCancel={event => finish(event, true)}>
-    <span />
-  </div>
+    const pointerMove = (event: PointerEvent) => {
+      if (!gesture || event.pointerId !== gesture.id) return
+      const dx = event.clientX - gesture.startX
+      const dy = event.clientY - gesture.startY
+      if (Math.abs(dx) > Math.abs(dy) || dy < 0) return
+      sheet.classList.add('swipe-dragging')
+      sheet.style.setProperty('--swipe-offset', `${Math.min(dy, window.innerHeight)}px`)
+      gesture.lastY = event.clientY
+      gesture.lastTime = performance.now()
+    }
+
+    const reset = () => {
+      sheet.classList.remove('swipe-dragging', 'swipe-dismissing')
+      sheet.style.removeProperty('--swipe-offset')
+    }
+
+    const pointerUp = (event: PointerEvent) => {
+      if (!gesture || event.pointerId !== gesture.id) return
+      const active = gesture
+      gesture = undefined
+      const dy = event.clientY - active.startY
+      const dx = event.clientX - active.startX
+      const velocity = (event.clientY - active.lastY) / Math.max(1, performance.now() - active.lastTime)
+      sheet.classList.remove('swipe-dragging')
+      if (dy >= 0 && Math.abs(dy) > Math.abs(dx) && (dy > 88 || (dy > 36 && velocity > .55))) {
+        sheet.classList.add('swipe-dismissing')
+        sheet.style.setProperty('--swipe-offset', '110dvh')
+        closeTimer = window.setTimeout(() => dismiss.current(), 170)
+      } else {
+        reset()
+      }
+    }
+
+    const pointerCancel = () => {
+      gesture = undefined
+      reset()
+    }
+
+    const targets = header ? [handle, header] : [handle]
+    targets.forEach(target => {
+      target.addEventListener('pointerdown', pointerDown)
+      target.addEventListener('pointermove', pointerMove)
+      target.addEventListener('pointerup', pointerUp)
+      target.addEventListener('pointercancel', pointerCancel)
+    })
+    return () => {
+      window.clearTimeout(closeTimer)
+      targets.forEach(target => {
+        target.removeEventListener('pointerdown', pointerDown)
+        target.removeEventListener('pointermove', pointerMove)
+        target.removeEventListener('pointerup', pointerUp)
+        target.removeEventListener('pointercancel', pointerCancel)
+      })
+    }
+  }, [])
+
+  return <div ref={grip} className="swipe-dismiss-grip" aria-hidden="true"><span /></div>
 }
