@@ -1,0 +1,71 @@
+.brand-spinner { position: relative; display: inline-grid; place-items: center; width: 29px; height: 29px; flex: none; }
+.spinner-orbit {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid var(--line-strong); border-top-color: var(--accent);
+  animation: startup-turn 850ms linear infinite;
+}
+.page-skeleton { padding: .5rem 1.1rem 1rem; }
+.skeleton-header { display: flex; align-items: center; gap: .8rem; padding-block: 1.1rem; }
+.skeleton-header .skeleton-line { width: 6.5rem; height: .9rem; }
+.skeleton-row { display: flex; gap: .7rem; padding: 1.15rem 0; border-top: 1px solid var(--line); }
+.skeleton-row > div { display: grid; gap: .6rem; flex: 1; }
+.skeleton-line, .skeleton-avatar {
+  display: block; border-radius: 5rem; height: .68rem;
+  background: linear-gradient(105deg, var(--surface-soft) 25%, var(--line-strong), var(--surface-soft) 75%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+.skeleton-avatar { width: 40px; height: 40px; flex: none; }
+.skeleton-row .skeleton-line:first-child { width: 38%; }
+.skeleton-row .skeleton-line:last-child { width: 63%; }
+.feed-load-center { display: grid; min-height: 240px; place-items: center; }
+.feed-load-center .brand-spinner { width: 42px; height: 42px; }
+.feed-load-center .brand-spinner > svg { width: 24px; height: 24px; }
+.feed-load-skeleton { min-height: 190px; padding-inline: var(--sheet-padding); }
+.feed-load-skeleton .skeleton-row { min-height: 82px; }
+.feed-load-skeleton .skeleton-row:last-child { border-bottom: 1px solid var(--line); }
+@keyframes skeleton-shimmer { to { background-position: -220% 0; } }
+@media (min-width: 761px) {
+  .skeleton-messages { display: grid; grid-template-columns: clamp(16rem, 34%, 20rem) minmax(0, 1fr); }
+  .skeleton-messages .skeleton-list { grid-column: 1; }
+  .skeleton-chat { padding: 2.5rem 1.5rem 0 2rem; grid-column: 2; border-left: 1px solid var(--line); }
+  .skeleton-chat .skeleton-line { width: 49%; height: 2rem; }
+  .skeleton-chat .skeleton-line + .skeleton-line { width: 34%; margin: 1rem 0 0 auto; }
+}
+:is([data-reduce-motion='true']) :is(.spinner-orbit, .skeleton-line, .skeleton-avatar) { animation: none; }
+
+.post-music {
+  display: flex; width: fit-content; max-width: 100%; align-items: center;
+  gap: .55rem; margin: .25rem 0 .65rem; min-width: 0; font-size: .83rem;
+}
+.post-music strong, .post-music small { display: block; }
+.post-music small { color: var(--muted); }
+.music-controls { flex: none; }
+.music-play {
+  position: relative; display: grid; place-items: center; flex: none; width: 37px; height: 37px;
+  padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface-soft);
+  color: var(--text); cursor: pointer;
+}
+.music-play:hover, .music-play[data-playing='true'] { color: var(--accent); border-color: var(--accent); }
+.music-progress { position: absolute; inset: -1px; width: 37px; height: 37px; transform: rotate(-90deg); }
+.music-progress circle { stroke: var(--accent); fill: none; stroke-width: 1.6; }
+.music-picker .send-story-header { align-items: center; margin-bottom: .65rem; }
+.music-catalog { display: grid; gap: .18rem; margin-top: .5rem; }
+.music-row { display: flex; align-items: center; gap: .5rem; padding-right: .35rem; }
+.music-choice {
+  display: flex; flex: 1; min-width: 0; align-items: center; gap: .65rem;
+  padding: .45rem .4rem; background: none; border: 0; border-radius: .65rem; text-align: left; cursor: pointer;
+}
+.music-choice:hover, .music-choice[aria-pressed='true'] { background: var(--accent-soft); }
+.music-choice > span:nth-child(2) { flex: 1; min-width: 0; }
+.music-choice small { display: block; color: var(--muted); }
+.music-choice > svg { color: var(--accent); }
+.music-album {
+  display: inline-grid; place-items: center; color: #fff; flex: none; width: 42px; height: 42px;
+  border-radius: .6rem; background: linear-gradient(145deg,#4e233c,#b25359);
+}
+.music-album[data-tone='sky'] { background: linear-gradient(145deg,#1f3c48,#438a8a); }
+.music-album[data-tone='gold'] { background: linear-gradient(145deg,#623819,#a8652d); }
+.compose-music { display: flex; align-items: center; gap: .45rem; }
+.compose-music .post-music { margin-bottom: .25rem; }
+:root[data-reduce-motion='true'] .music-picker[open] { animation: none; }
