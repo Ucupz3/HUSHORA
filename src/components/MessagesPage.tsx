@@ -47,6 +47,7 @@ export function MessagesPage(props: Props) {
   const [contextConversationId, setContextConversationId] = useState('')
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressTriggered = useRef(false)
+  const conversationMenuRefs = useRef(new Map<string, HTMLDivElement>())
   const navigate = useNavigate()
   const available = conversations.filter(item => usersById[item.participantId] && !blockedIds.includes(item.participantId))
   const selected = available.find(item => item.id === selectedId)
@@ -57,6 +58,12 @@ export function MessagesPage(props: Props) {
       .some(value => value.toLowerCase().includes(query))
   }).sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
   const people = Object.values(usersById).filter(user => user.id !== currentUserId && !blockedIds.includes(user.id))
+
+  useEffect(() => {
+    if (!contextConversationId) return
+    conversationMenuRefs.current.get(contextConversationId)?.querySelector<HTMLButtonElement>('.lg-button')?.click()
+    setContextConversationId('')
+  }, [contextConversationId])
 
   const menuFor = (conversation: Conversation): MenuEntry[] => {
     const user = usersById[conversation.participantId]
@@ -123,7 +130,10 @@ export function MessagesPage(props: Props) {
             const user = usersById[conversation.participantId]
             const last = conversation.messages[conversation.messages.length - 1]
             const preview = last?.sharedPostId ? t('Membagikan cerita') : last?.text || last?.attachment?.name || t('Mulai percakapan')
-            return <div key={conversation.id} className="conversation-row-wrap">
+            return <div key={conversation.id} className="conversation-row-wrap" ref={element => {
+              if (element) conversationMenuRefs.current.set(conversation.id, element)
+              else conversationMenuRefs.current.delete(conversation.id)
+            }}>
               <button className="conversation-row" aria-current={selectedId === conversation.id ? 'true' : undefined}
                 onPointerDown={event => beginLongPress(event, conversation.id)} onPointerMove={trackLongPress}
                 onPointerUp={endLongPress} onPointerCancel={endLongPress}
@@ -138,13 +148,6 @@ export function MessagesPage(props: Props) {
                 {conversation.unread > 0 && <i className="conversation-unread" />}
               </button>
               <Menu className="conversation-menu post-action-menu" aria-label={t('Opsi percakapan')} icon={<MoreHorizontal size={18} />} items={menuFor(conversation)} />
-              {contextConversationId === conversation.id && <><button className="conversation-context-scrim" type="button" aria-label={t('Tutup menu')} onClick={() => setContextConversationId('')} /><div className="conversation-context-menu" role="menu" aria-label={t('Opsi percakapan')}>
-                <div className="conversation-context-heading">{user.name}</div>
-                {menuFor(conversation).map((item, index) => item === 'separator' ? <span key={'separator-' + index} className="conversation-context-separator" /> :
-                  <button key={index} type="button" role="menuitem" className={item.destructive ? 'is-destructive' : ''} onClick={() => { setContextConversationId(''); item.onSelect?.() }}>
-                    {item.icon}<span>{item.label}</span>
-                  </button>)}
-              </div></>}
             </div>
           }) : <p className="inbox-empty">{t('Belum ada percakapan yang cocok.')}</p>}
       </div>
