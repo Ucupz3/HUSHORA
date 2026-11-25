@@ -1282,7 +1282,7 @@ function CommunityAppearancePicker({ icon, color, cover, appearance, onAppearanc
       <legend className="sr-only">{t('Ikon')}</legend>
       {communityIconChoices.map(({ id, label, Icon }) => <label className="community-selector-option" key={id}>
         <input className="sr-only" type="radio" name="community-icon" value={id} checked={icon === id} onChange={() => onIconChange(id)} />
-        <span className="community-selector-swatch community-icon-swatch"><Icon size={14} strokeWidth={1.9} aria-hidden="true" /></span>
+        <span className="community-selector-swatch community-icon-swatch"><Icon size={17} strokeWidth={1.9} aria-hidden="true" /></span>
         <span className="community-selector-label">{t(label)}</span>
       </label>)}
     </fieldset>}
@@ -1294,12 +1294,12 @@ function CommunityAppearancePicker({ icon, color, cover, appearance, onAppearanc
         <span className="community-selector-label">{t(choice.label)}</span>
       </label>)}
     </fieldset>}
-    {appearance === 'Motif latar' && <fieldset className="community-choice community-selector-grid community-motif-selector-grid">
+    {appearance === 'Motif latar' && <fieldset className="community-choice community-motif-options">
       <legend className="sr-only">{t('Motif latar')}</legend>
-      {communityMotifChoices.map(choice => <label className="community-selector-option" key={choice.id}>
+      {communityMotifChoices.map(choice => <label className="community-motif-choice" key={choice.id}>
         <input className="sr-only" type="radio" name="community-motif" value={choice.id} checked={cover === choice.id} onChange={() => onCoverChange(choice.id)} />
-        <span className={'community-selector-swatch community-motif-swatch community-cover cover-color-' + color + ' ' + choice.id} aria-hidden="true" />
-        <span className="community-selector-label">{t(choice.label)}</span>
+        <span className={'community-cover cover-color-' + color + ' ' + choice.id} aria-hidden="true" />
+        <span>{t(choice.label)}</span>
       </label>)}
     </fieldset>}
   </AppTabs>

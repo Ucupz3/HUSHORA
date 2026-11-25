@@ -649,3 +649,27 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
   .community-selector-grid.community-choice > label.community-selector-option { min-height: 43px; padding-inline: .6rem; }
   .community-selector-label { font-size: .8rem; }
 }
+
+/* Larger, clearer pill selectors; keep motifs as full pattern previews. */
+.community-selector-grid { gap: .55rem; }
+.community-selector-grid.community-choice > label.community-selector-option {
+  min-height: 50px;
+  gap: .6rem;
+  padding: .42rem .72rem;
+}
+.community-selector-grid.community-choice > label.community-selector-option:has(:checked) {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--line-strong));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.community-selector-swatch { flex-basis: 28px; width: 28px; height: 28px; }
+.community-icon-swatch { border-color: var(--line-strong); background: var(--surface-soft); }
+.community-selector-label { font-size: .875rem; font-weight: 550; letter-spacing: -.01em; }
+.community-motif-options { grid-template-columns: repeat(auto-fit, minmax(6.1rem, 1fr)); gap: .55rem; }
+.community-choice .community-motif-choice { min-height: 78px; gap: .4rem; padding: .35rem .35rem .5rem; font-size: .875rem; }
+.community-motif-choice .community-cover { height: 48px; min-height: 48px; }
+@media (max-width: 760px) {
+  .community-selector-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .45rem; }
+  .community-selector-grid.community-choice > label.community-selector-option { min-height: 49px; padding-inline: .7rem; }
+  .community-selector-label { font-size: .9rem; }
+  .community-motif-options { grid-template-columns: repeat(auto-fit, minmax(6.1rem, 1fr)); }
+}
