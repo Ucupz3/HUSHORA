@@ -801,45 +801,83 @@ function ProfilePage({ model }: { model: Model }) {
 
 function SettingsPage({ model }: { model: Model }) {
   const t = useT()
+  const [activeCategory, setActiveCategory] = useState('preferensi')
+  const categories = [
+    { id: 'preferensi', label: t('Preferensi'), hint: t('Tampilan dan bahasa'), Icon: Settings2 },
+    { id: 'privasi', label: t('Akun & privasi'), hint: t('Kontrol dan keamanan'), Icon: ShieldCheck },
+    { id: 'penyimpanan', label: t('Penyimpanan'), hint: t('Draft dan data lokal'), Icon: FileText },
+    { id: 'bantuan', label: t('Bantuan'), hint: t('Aplikasi dan dukungan'), Icon: CircleHelp },
+  ]
+  const resetDemoData = () => {
+    if (!window.confirm(t('Hapus semua perubahan lokal dan kembalikan Unsaid ke data contoh?'))) return
+    Object.keys(localStorage).filter(key => key.startsWith('unsaid:')).forEach(key => localStorage.removeItem(key))
+    indexedDB.deleteDatabase('unsaid-chat')
+    window.location.reload()
+  }
   return <>
     <PageHeader title={t('Pengaturan')} />
-    <div className="settings-intro"><span className="settings-avatar"><Settings2 size={18} /></span><div><h2>{t('Atur Unsaid sesuai caramu.')}</h2><p>{t('Preferensi ini tersimpan di perangkat ini.')}</p></div></div>
-    <SettingsGroup title={t('Tampilan')} description={t('Pilih suasana yang paling nyaman untuk membaca.')}>
-      <div className="reading-settings">
-        <h4>{t('Ukuran teks cerita')}</h4>
-        <ChoiceBar label={t('Ukuran teks cerita')} choices={['Standar', 'Besar', 'Ekstra']}
-          value={model.readingSize} onChange={model.setReadingSize} />
-        <p className="reading-sample">Kadang pengen ke coffee shop sendirian. Cuma pengen duduk aja.</p>
+    <div className="settings-layout">
+      <nav className="settings-nav" aria-label={t('Kategori pengaturan')}>
+        <span className="settings-nav-label">{t('Pengaturan')}</span>
+        {categories.map(({ id, label, hint, Icon }) => <button key={id} type="button"
+          className={'settings-nav-item ' + (activeCategory === id ? 'settings-nav-item-active' : '')}
+          aria-current={activeCategory === id ? 'page' : undefined} onClick={() => setActiveCategory(id)}>
+          <Icon size={18} /><span><strong>{label}</strong><small>{hint}</small></span><ChevronRight size={16} />
+        </button>)}
+      </nav>
+      <div className="settings-main">
+        <div className="settings-intro"><span className="settings-avatar"><Settings2 size={18} /></span><div><h2>{t('Atur Unsaid sesuai caramu.')}</h2><p>{t('Preferensi ini tersimpan di perangkat ini.')}</p></div></div>
+        <div className="settings-panels" data-active={activeCategory}>
+          <section className="settings-panel" data-category="preferensi">
+            <SettingsGroup title={t('Tampilan')} description={t('Pilih suasana yang paling nyaman untuk membaca.')}>
+              <div className="reading-settings">
+                <h4>{t('Ukuran teks cerita')}</h4>
+                <ChoiceBar label={t('Ukuran teks cerita')} choices={['Standar', 'Besar', 'Ekstra']}
+                  value={model.readingSize} onChange={model.setReadingSize} />
+                <p className="reading-sample">Kadang pengen ke coffee shop sendirian. Cuma pengen duduk aja.</p>
+              </div>
+              <fieldset className="primary-palette">
+                <legend>{t('Warna utama')}</legend>
+                <SegmentedControl className="settings-palette-segment" aria-label={t('Warna utama')}
+                  items={primaryColors.map(color => ({ value: color.id, label: <span className="palette-choice" title={t(color.label)} aria-label={t(color.label)}><i style={{ backgroundColor: color.solid }} />{model.primaryColor === color.id && <Check size={12} />}</span> }))}
+                  value={model.primaryColor} onValueChange={model.setPrimaryColor} />
+              </fieldset>
+            </SettingsGroup>
+            <SettingsGroup title={t('Bahasa')} description={t('Pilih bahasa untuk menu dan navigasi Unsaid.')}>
+              <div className="settings-language-row"><span className="settings-row-icon"><MessageCircle size={18} /></span><span className="settings-row-copy"><strong>{t('Bahasa antarmuka')}</strong><small>{t('Bahasa pilihanmu tersimpan di perangkat ini.')}</small></span><LanguageDropdown /></div>
+            </SettingsGroup>
+          </section>
+
+          <section className="settings-panel" data-category="privasi">
+            <SettingsGroup title={t('Akun & privasi')} description={t('Kendalikan bagaimana kamu hadir dan berinteraksi.')}>
+              <SettingsRow icon={<ShieldCheck size={18} />} title={t('Privasi dan keamanan')} description={t('Kontrol akun, blokir, dan siapa yang bisa membalas.')} onClick={() => model.setToast(t('Pengaturan privasi akun demo tersedia secara lokal.'))} />
+              <SettingsRow icon={<Bell size={18} />} title={t('Notifikasi')} description={t('Atur jenis aktivitas yang ingin kamu lihat.')} onClick={() => model.setToast(t('Preferensi notifikasi tersimpan untuk akun demo.'))} />
+            </SettingsGroup>
+            {(model.mutedIds.length > 0 || model.blockedIds.length > 0) && <section className="settings-group moderation-group"><div className="settings-group-heading"><div><h3>{t('Akun yang dikelola')}</h3><p>{t('Ubah daftar senyap atau blokir di perangkat ini.')}</p></div></div><div className="moderation-list">
+              {model.mutedIds.map((id: string) => <ModerationRow key={'muted-' + id} user={model.usersById[id]} label={t('Disenyapkan')} onRestore={() => model.unmuteAuthor(id)} />)}
+              {model.blockedIds.map((id: string) => <ModerationRow key={'blocked-' + id} user={model.usersById[id]} label={t('Diblokir')} onRestore={() => model.unblockAuthor(id)} />)}
+            </div></section>}
+          </section>
+
+          <section className="settings-panel" data-category="penyimpanan">
+            <SettingsGroup title={t('Data lokal')} description={t('Data mock disimpan di browser ini dan tidak dikirim ke server.')}>
+              <SettingsRow icon={<FileText size={18} />} title={t('Draft cerita')} description={model.drafts.length + t(' draft tersimpan')} to="/drafts" />
+              <SettingsRow icon={<Trash2 size={18} />} title={t('Hapus data demo')} description={t('Reset aktivitas dan cerita lokal ke data awal.')} destructive onClick={resetDemoData} />
+            </SettingsGroup>
+          </section>
+
+          <section className="settings-panel" data-category="bantuan">
+            <SettingsGroup title={t('Aplikasi & bantuan')} description={t('Info aplikasi dan cara mendapatkan bantuan.')}>
+              <SettingsRow icon={<Plus size={18} />} title={t('Pasang aplikasi')} description={model.installAvailable ? t('Tambahkan Unsaid ke perangkatmu.') : t('Pasang Unsaid di layar utama untuk akses cepat.')} onClick={model.installApp} />
+              <SettingsRow icon={<CircleHelp size={18} />} title={t('Pusat bantuan')} description={t('Pedoman komunitas dan cara menggunakan Unsaid.')} onClick={() => model.setToast(t('Pedoman komunitas: berbagi dengan jujur, merespons dengan hormat.'))} />
+            </SettingsGroup>
+            <div className="settings-bottom"><Wordmark compact /><span>Unsaid 1.0 · LangitKode.id Studio</span><Link to="/welcome"><LogOut size={14} />{t('Keluar akun demo')}</Link></div>
+          </section>
+        </div>
       </div>
-      <fieldset className="primary-palette">
-        <legend>{t('Warna utama')}</legend>
-        <SegmentedControl className="settings-palette-segment" aria-label={t('Warna utama')}
-          items={primaryColors.map(color => ({ value: color.id, label: <span className="palette-choice" title={t(color.label)} aria-label={t(color.label)}><i style={{ backgroundColor: color.solid }} />{model.primaryColor === color.id && <Check size={12} />}</span> }))}
-          value={model.primaryColor} onValueChange={model.setPrimaryColor} />
-      </fieldset>
-    </SettingsGroup>
-    <section className="language-preference settings-group">
-      <h3>{t('Bahasa antarmuka')}</h3>
-      <LanguageDropdown />
-    </section>
-    <SettingsGroup title={t('Akun & privasi')} description={t('Kendalikan bagaimana kamu hadir dan berinteraksi.')}>
-      <SettingsRow icon={<Plus size={18} />} title={t('Pasang aplikasi')} description={model.installAvailable ? t('Tambahkan Unsaid ke perangkatmu.') : t('Pasang Unsaid di layar utama untuk akses cepat.')} onClick={model.installApp} />
-      <SettingsRow icon={<ShieldCheck size={18} />} title={t('Privasi dan keamanan')} description={t('Kontrol akun, blokir, dan siapa yang bisa membalas.')} onClick={() => model.setToast(t('Pengaturan privasi akun demo tersedia secara lokal.'))} />
-      <SettingsRow icon={<Bell size={18} />} title={t('Notifikasi')} description={t('Atur jenis aktivitas yang ingin kamu lihat.')} onClick={() => model.setToast(t('Preferensi notifikasi tersimpan untuk akun demo.'))} />
-      <SettingsRow icon={<CircleHelp size={18} />} title={t('Pusat bantuan')} description={t('Pedoman komunitas dan cara menggunakan Unsaid.')} onClick={() => model.setToast(t('Pedoman komunitas: berbagi dengan jujur, merespons dengan hormat.'))} />
-    </SettingsGroup>
-    {(model.mutedIds.length > 0 || model.blockedIds.length > 0) && <section className="settings-group moderation-group"><div className="settings-group-heading"><div><h3>{t('Akun yang dikelola')}</h3><p>{t('Ubah daftar senyap atau blokir di perangkat ini.')}</p></div></div><div className="moderation-list">
-      {model.mutedIds.map((id: string) => <ModerationRow key={'muted-' + id} user={model.usersById[id]} label={t('Disenyapkan')} onRestore={() => model.unmuteAuthor(id)} />)}
-      {model.blockedIds.map((id: string) => <ModerationRow key={'blocked-' + id} user={model.usersById[id]} label={t('Diblokir')} onRestore={() => model.unblockAuthor(id)} />)}
-    </div></section>}
-    <SettingsGroup title={t('Data lokal')} description={t('Data mock disimpan di browser ini dan tidak dikirim ke server.')}>
-      <SettingsRow icon={<FileText size={18} />} title={t('Draft cerita')} description={model.drafts.length + t(' draft tersimpan')} to="/drafts" />
-      <SettingsRow icon={<Trash2 size={18} />} title={t('Hapus data demo')} description={t('Reset aktivitas dan cerita lokal ke data awal.')} destructive onClick={() => { if (window.confirm(t('Hapus semua perubahan lokal dan kembalikan Unsaid ke data contoh?'))) { Object.keys(localStorage).filter((key) => key.startsWith('unsaid:')).forEach((key) => localStorage.removeItem(key)); indexedDB.deleteDatabase('unsaid-chat'); window.location.reload() } }} />
-    </SettingsGroup>
-    <div className="settings-bottom"><Wordmark compact /><span>Unsaid 1.0 · LangitKode.id Studio</span><Link to="/welcome"><LogOut size={14} />{t('Keluar akun demo')}</Link></div>
+    </div>
   </>
 }
-
 function SettingsGroup({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return <section className="settings-group"><div className="settings-group-heading"><div><h3>{title}</h3><p>{description}</p></div></div><div className="settings-group-body">{children}</div></section>
 }
