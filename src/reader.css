@@ -441,8 +441,8 @@ button, select { font-family: inherit; }
     position: sticky;
     z-index: 9;
     top: 0;
-    background: var(--glass);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
