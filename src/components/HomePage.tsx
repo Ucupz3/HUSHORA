@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, MessageCircle, Plus } from 'lucide-react'
 import type { Model } from '../App'
 import type { Post } from '../types'
@@ -12,17 +12,26 @@ import { FeedLoadStage, FEED_SPINNER_MS, FEED_READY_MS } from './Loading'
 import { afterStartup } from '../startupReady'
 
 // Demo loading follows the same spinner and skeleton timing as other pages.
+let hasLoadedHomeFeed = false
+
 export default function HomePage({ model }: { model: Model }) {
   const t = useT()
   const [limit, setLimit] = useState(12)
-  const [feedPhase, setFeedPhase] = useState<'spinner' | 'skeleton' | 'ready'>('spinner')
+  const [feedPhase, setFeedPhase] = useState<'spinner' | 'skeleton' | 'ready'>(() => hasLoadedHomeFeed ? 'ready' : 'spinner')
   const [morePhase, setMorePhase] = useState<'idle' | 'spinner' | 'skeleton'>('idle')
   const skeletonTimer = useRef<number | undefined>(undefined)
   const feedTimer = useRef<number | undefined>(undefined)
   useEffect(() => {
+    if (hasLoadedHomeFeed) {
+      setFeedPhase('ready')
+      return
+    }
     const stopWaiting = afterStartup(() => {
       skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), FEED_SPINNER_MS)
-      feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), FEED_READY_MS)
+      feedTimer.current = window.setTimeout(() => {
+        hasLoadedHomeFeed = true
+        setFeedPhase('ready')
+      }, FEED_READY_MS)
     })
     return () => {
       stopWaiting()
@@ -30,9 +39,12 @@ export default function HomePage({ model }: { model: Model }) {
       window.clearTimeout(feedTimer.current)
     }
   }, [])
-  let visible = model.posts.filter((post: Post) => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId))
-  if (model.feedTab === 'Mengikuti') visible = visible.filter((post: Post) => model.followedIds.includes(post.userId) || post.userId === currentUserId)
-  if (model.feedTab === 'Terbaru') visible = visible.sort((a: Post, b: Post) => ageInMinutes(a.createdAt) - ageInMinutes(b.createdAt))
+  const visible = useMemo(() => {
+    let filtered = model.posts.filter((post: Post) => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId))
+    if (model.feedTab === 'Mengikuti') filtered = filtered.filter((post: Post) => model.followedIds.includes(post.userId) || post.userId === currentUserId)
+    if (model.feedTab === 'Terbaru') filtered = filtered.sort((a: Post, b: Post) => ageInMinutes(a.createdAt) - ageInMinutes(b.createdAt))
+    return filtered
+  }, [model.posts, model.blockedIds, model.mutedIds, model.feedTab, model.followedIds])
   const loadMore = () => {
     if (morePhase !== 'idle') return
     setMorePhase('spinner')

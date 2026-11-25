@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { afterStartup } from '../startupReady'
 import { useT } from '../language'
 import { BrandMark } from './ui'
@@ -32,19 +33,28 @@ const PAGE_SPINNER_MS = 2800
 const PAGE_READY_MS = 3050
 
 const PageLoadContext = createContext<'spinner' | 'skeleton' | 'ready'>('ready')
+const loadedRoutePaths = new Set<string>()
 
 export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children: ReactNode }) {
-  const [phase, setPhase] = useState<'spinner' | 'skeleton' | 'ready'>('spinner')
+  const { pathname } = useLocation()
+  const [phase, setPhase] = useState<'spinner' | 'skeleton' | 'ready'>(() => loadedRoutePaths.has(pathname) ? 'ready' : 'spinner')
   const t = useT()
   useEffect(() => {
+    if (loadedRoutePaths.has(pathname)) {
+      setPhase('ready')
+      return
+    }
     let spinnerTimer: number | undefined
     let readyTimer: number | undefined
     const stopWaiting = afterStartup(() => {
       spinnerTimer = window.setTimeout(() => setPhase('skeleton'), FEED_SPINNER_MS)
-      readyTimer = window.setTimeout(() => setPhase('ready'), FEED_READY_MS)
+      readyTimer = window.setTimeout(() => {
+        loadedRoutePaths.add(pathname)
+        setPhase('ready')
+      }, FEED_READY_MS)
     })
     return () => { stopWaiting(); window.clearTimeout(spinnerTimer); window.clearTimeout(readyTimer) }
-  }, [kind])
+  }, [kind, pathname])
   return <PageLoadContext.Provider value={phase}>{children}</PageLoadContext.Provider>
 }
 

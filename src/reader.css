@@ -455,3 +455,10 @@ button, select { font-family: inherit; }
 .reading-custom-heading output { color:var(--text-strong); font-size:.9375rem; font-variant-numeric:tabular-nums; font-weight:700; }
 .reading-custom-range { display:flex; justify-content:space-between; color:var(--muted-2); font-size:.75rem; font-variant-numeric:tabular-nums; }
 @media (max-width:760px) { .reading-custom-control { margin-top:.7rem; padding-inline:.7rem; } }
+
+/* Keep the same cards and motion, but skip painting feed content while far off-screen. */
+@media (max-width:760px) {
+  .post-list > .post-card { content-visibility:auto; contain-intrinsic-size:auto 320px; }
+  .activity-list > .activity-row { content-visibility:auto; contain-intrinsic-size:auto 84px; }
+  .community-grid > .community-card { content-visibility:auto; contain-intrinsic-size:auto 111px; }
+}

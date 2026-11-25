@@ -115,7 +115,15 @@ export function ReaderDock({ compose, unread, contextAction, contextLabel }: {
 
     // Require a short, sustained change in direction so small scrolls don't toggle the dock.
     const threshold = 24
-    let previousY = Math.max(0, window.scrollY)
+    const page = document.documentElement
+    let maxScrollY = Math.max(0, page.scrollHeight - page.clientHeight)
+    const updateBounds = () => {
+      maxScrollY = Math.max(0, page.scrollHeight - page.clientHeight)
+    }
+    const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateBounds)
+    resizeObserver?.observe(page)
+    if (document.body) resizeObserver?.observe(document.body)
+    let previousY = Math.min(maxScrollY, Math.max(0, window.scrollY))
     let travel = 0
     let dockHidden = false
 
@@ -126,9 +134,7 @@ export function ReaderDock({ compose, unread, contextAction, contextLabel }: {
       setHidden(false)
     }
     const update = () => {
-      const page = document.documentElement
-      const bottom = Math.max(0, page.scrollHeight - page.clientHeight)
-      const y = Math.min(bottom, Math.max(0, window.scrollY))
+      const y = Math.min(maxScrollY, Math.max(0, window.scrollY))
       const delta = y - previousY
       previousY = y
 
@@ -148,10 +154,13 @@ export function ReaderDock({ compose, unread, contextAction, contextLabel }: {
       if (event.key === 'Tab') showDock()
     }
     window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', updateBounds, { passive: true })
     window.addEventListener('keydown', showOnTab)
     return () => {
       window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', updateBounds)
       window.removeEventListener('keydown', showOnTab)
+      resizeObserver?.disconnect()
     }
   }, [key, mobile, autoHide])
 
