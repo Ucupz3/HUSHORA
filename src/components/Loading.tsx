@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { afterStartup } from '../startupReady'
 import { useT } from '../language'
 import { BrandMark } from './ui'
@@ -25,6 +25,8 @@ export function FeedLoadStage({ phase, rows = 4 }: { phase: 'spinner' | 'skeleto
 
 export type PageLoadKind = 'messages' | 'discover' | 'communities' | 'activity' | 'profile' | 'settings' | 'saved' | 'drafts' | 'thread'
 
+const PageLoadContext = createContext<'spinner' | 'skeleton' | 'ready'>('ready')
+
 export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children: ReactNode }) {
   const [phase, setPhase] = useState<'spinner' | 'skeleton' | 'ready'>('spinner')
   const t = useT()
@@ -37,9 +39,20 @@ export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children
     })
     return () => { stopWaiting(); window.clearTimeout(spinnerTimer); window.clearTimeout(readyTimer) }
   }, [kind])
+  return <PageLoadContext.Provider value={phase}>{children}</PageLoadContext.Provider>
+}
+
+export function PageContentLoading({ kind, children }: { kind: PageLoadKind; children: ReactNode }) {
+  const phase = useContext(PageLoadContext)
+  const t = useT()
   if (phase === 'ready') return children
-  if (phase === 'spinner') return <div className="api-load-spinner" role="status" aria-busy="true"><BrandSpinner label={t('Memuat halaman…')} /></div>
-  return <PageSkeleton kind={kind} />
+  if (phase === 'spinner') return <div className="api-content-spinner" role="status" aria-busy="true"><BrandSpinner label={t('Memuat halaman…')} /></div>
+  return <section className={'api-content-skeleton api-skeleton-' + kind} role="status" aria-label={t('Memuat halaman…')} aria-busy="true">
+    {Array.from({ length: kind === 'activity' || kind === 'messages' ? 4 : 3 }, (_, index) => <div className="skeleton-row" key={index}>
+      <i className="skeleton-avatar" /><div><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>
+    </div>)}
+    {(kind === 'communities' || kind === 'discover') && <div className="skeleton-cards">{Array.from({ length: 2 }, (_, index) => <div className="skeleton-card" key={index}><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>)}</div>}
+  </section>
 }
 
 export function PageSkeleton({ kind }: { kind: PageLoadKind | 'feed' }) {

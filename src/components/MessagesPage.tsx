@@ -11,6 +11,7 @@ import { useT, useTimeLabel } from '../language'
 import type { ChatAttachment, ChatMessage, Conversation, Post, User } from '../types'
 import { ChoiceBar } from './ReaderControls'
 import { Avatar } from './ui'
+import { PageContentLoading } from './Loading'
 import { SwipeDismissGrip } from './SwipeDismissGrip'
 
 type Props = {
@@ -124,7 +125,7 @@ export function MessagesPage(props: Props) {
       <div className="message-inbox-tabs">
         <ChoiceBar label={t('Kotak masuk')} choices={['Inbox', 'Request']} value={inbox} onChange={setInbox} />
       </div>
-      <div className="conversation-scroll">
+      <PageContentLoading kind="messages"><div className="conversation-scroll">
         {inbox === 'Request' ? <p className="inbox-empty">{t('Belum ada permintaan pesan.')}</p> :
           matches.length ? matches.map(conversation => {
             const user = usersById[conversation.participantId]
@@ -149,7 +150,7 @@ export function MessagesPage(props: Props) {
               <Menu className="conversation-menu post-action-menu" aria-label={t('Opsi percakapan')} icon={<MoreHorizontal size={18} />} items={menuFor(conversation)} />
             </div>
           }) : <p className="inbox-empty">{t('Belum ada percakapan yang cocok.')}</p>}
-      </div>
+      </div></PageContentLoading>
     </aside>
     <section className="chat-panel" aria-label={t('Percakapan')}>
       {selected ? <Chat key={selected.id} {...props} conversation={selected} participant={usersById[selected.participantId]} conversationMenu={menuFor(selected)} /> :
