@@ -476,4 +476,12 @@ button, select { font-family: inherit; }
   .community-grid > .community-card { content-visibility:auto; contain-intrinsic-size:auto 111px; }
 }
 
-
+:root .thread-back {
+  position: sticky;
+  z-index: 12;
+  top: 0;
+  background: var(--bg);
+}
+@media (max-width: 760px) {
+  :root .thread-back { top: calc(53px + env(safe-area-inset-top)); }
+}

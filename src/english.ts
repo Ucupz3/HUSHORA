@@ -248,6 +248,7 @@ export const english: Record<string, string> = {
   "Edit cerita": "Edit story",
   "Cerita baru": "New story",
   "Thread": "Thread",
+  "Cerita": "Story",
   "tayangan": "views",
   "Batal": "Cancel",
   "Tambahkan ke thread": "Add to thread",
