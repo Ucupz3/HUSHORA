@@ -25,6 +25,7 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
   const id = 'orbit-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const body = id + '-body'
   const ring = id + '-ring'
+  const spinner = id + '-spinner'
   const backMask = id + '-back-mask'
   const frontClip = id + '-front-clip'
 
@@ -63,6 +64,11 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
             dur={mode === 'loading' ? '2.1s' : mode === 'hero' ? '5.2s' : '5.8s'}
             repeatCount="indefinite" />}
         </linearGradient>
+        <linearGradient id={spinner} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="var(--companion-glint)" />
+          <stop offset=".48" stopColor="var(--companion-accent)" />
+          <stop offset="1" stopColor="var(--companion-glint)" />
+        </linearGradient>
         <mask id={backMask} maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
           <rect width="72" height="72" fill="white" />
           <path d={orbitCompanion.silhouette} fill="black" />
@@ -98,6 +104,14 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
                 clipPath={`url(#${frontClip})`} />
             </g>
           </g>
+          {mode === 'loading' && <g className="companion-spinner-outer">
+            <g className="companion-spinner-emerge" filter="drop-shadow(0 0 2px color-mix(in srgb, var(--companion-accent) 55%, transparent))">
+              <path d="M48.25 9.45A29.2 29.2 0 0 1 48.25 62.55"
+                stroke={`url(#${spinner})`} strokeWidth="3.4" strokeLinecap="round" />
+              <path d="M23.75 62.55A29.2 29.2 0 0 1 23.75 9.45"
+                stroke={`url(#${spinner})`} strokeWidth="3.4" strokeLinecap="round" />
+            </g>
+          </g>}
           <g className="companion-spark">
             <path className="companion-spark-halo" d={orbitCompanion.sparkle} />
             <path d={orbitCompanion.sparkle} fill="currentColor" />

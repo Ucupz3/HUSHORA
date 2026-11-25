@@ -58,6 +58,16 @@
   transition: opacity .15s ease;
 }
 .companion-happy { opacity: 0; transition: opacity .15s ease; }
+.companion-spinner-outer, .companion-spinner-emerge {
+  transform-box: view-box;
+  transform-origin: 36px 36px;
+}
+.companion-spinner-outer {
+  animation: companion-spinner-rotate 1.2s linear infinite;
+}
+.companion-spinner-emerge {
+  animation: companion-spinner-enter 1.35s cubic-bezier(.22,.72,.22,1) both;
+}
 .companion-spark {
   transform-origin: 64px 9px;
   animation: companion-star var(--companion-star-duration) var(--companion-star-delay) linear infinite;
@@ -75,6 +85,10 @@
 [data-mode='loading'] .companion-float {
   animation-name: companion-loading-hop;
   animation-timing-function: cubic-bezier(.42,0,.58,1);
+}
+[data-mode='loading'] .companion-orbit {
+  animation: companion-precess var(--companion-orbit-duration) linear infinite,
+    companion-spinner-break 1.05s cubic-bezier(.4,0,.2,1) forwards;
 }
 [data-mode='loading'] .companion-face { animation-duration: 3.6s; }
 [data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
@@ -173,6 +187,18 @@
   0%, 58%, 100% { opacity: 0; }
   29% { opacity: var(--companion-star-halo-strength); }
 }
+@keyframes companion-spinner-enter {
+  0% { transform: scale(.64); opacity: 0; }
+  22% { opacity: .82; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes companion-spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+@keyframes companion-spinner-break {
+  0%, 12% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
 /* A loading hop is faster, so reveal the star on alternate hops to avoid flicker. */
 @keyframes companion-loading-star {
   0%, 100% { transform: translate(0,0) rotate(0) scale(.9); opacity: .9; }
@@ -213,9 +239,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .companion-motion * { animation: none !important; transition: none !important; }
+  .companion-motion[data-mode='loading'] .companion-orbit { opacity: 0; }
+  .companion-motion[data-mode='loading'] .companion-spinner-emerge { opacity: 1; transform: none; }
   .companion-motion .companion-react, .companion-motion .companion-look { transform: none !important; }
 }
 :root[data-reduce-motion='true'] .companion-motion *,
 .companion-motion[data-calm='true'] * { animation: none !important; transition: none !important; }
+:root[data-reduce-motion='true'] .companion-motion[data-mode='loading'] .companion-orbit,
+.companion-motion[data-calm='true'][data-mode='loading'] .companion-orbit { opacity: 0; }
+:root[data-reduce-motion='true'] .companion-motion[data-mode='loading'] .companion-spinner-emerge,
+.companion-motion[data-calm='true'][data-mode='loading'] .companion-spinner-emerge { opacity: 1; transform: none; }
 :root[data-reduce-motion='true'] .companion-motion :is(.companion-react,.companion-look),
 .companion-motion[data-calm='true'] :is(.companion-react,.companion-look) { transform: none !important; }
