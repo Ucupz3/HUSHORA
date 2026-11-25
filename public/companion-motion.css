@@ -60,14 +60,14 @@
 .companion-happy { opacity: 0; transition: opacity .15s ease; }
 .companion-spark {
   transform-origin: 64px 9px;
-  animation: companion-star var(--companion-star-duration) var(--companion-star-delay) ease-in-out infinite;
+  animation: companion-star var(--companion-star-duration) var(--companion-star-delay) linear infinite;
 }
 /* Keep the blur constant and fade its opacity; animating the filter itself can flash. */
 .companion-spark-halo {
   fill: var(--companion-star-glow);
   filter: blur(2.1px);
   opacity: 0;
-  animation: companion-star-halo var(--companion-star-halo-duration) var(--companion-star-delay) ease-in-out infinite;
+  animation: companion-star-halo var(--companion-star-halo-duration) var(--companion-star-delay) linear infinite;
 }
 [data-mode='hero'] .companion-face { animation-duration: 8s; }
 [data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
@@ -167,7 +167,7 @@
   0%, 100% { transform: translate(0,0) rotate(0) scale(1); opacity: 1; }
   29% { transform: translate(0,-1.1px) rotate(7deg) scale(1.21); opacity: 1; }
   49% { transform: translate(-.2px,0) rotate(1deg) scale(.92); opacity: .9; }
-  72%, 80% { transform: translate(.3px,.7px) rotate(-14deg) scale(.16); opacity: 0; }
+  72% { transform: translate(.3px,.7px) rotate(-14deg) scale(.16); opacity: 0; }
 }
 @keyframes companion-star-halo {
   0%, 58%, 100% { opacity: 0; }
