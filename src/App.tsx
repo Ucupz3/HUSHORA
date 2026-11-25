@@ -519,6 +519,7 @@ function AppFrame() {
 
   const blankShell = ['/', '/welcome', '/signin', '/signup'].includes(location.pathname)
   const messagesOnly = location.pathname === '/messages'
+  const settingsOnly = location.pathname === '/settings'
   const sharedStory = posts.find(post => post.id === sharedStoryId)
   const recipientIds = [...new Set([...conversations.map(item => item.participantId), ...followedIds])]
   const recipients = recipientIds.filter(id => id !== currentUserId && !blockedIds.includes(id))
@@ -526,7 +527,7 @@ function AppFrame() {
 
   return <EffectsContext.Provider value={true}>
     <MotionConfig reducedMotion={calm ? 'always' : 'user'} transition={{ duration: calm ? 0 : 0.18 }}>
-    <div className={['app-frame', blankShell && 'app-frame-blank', messagesOnly && 'app-frame-messages'].filter(Boolean).join(' ')}>
+    <div className={['app-frame', blankShell && 'app-frame-blank', messagesOnly && 'app-frame-messages', settingsOnly && 'app-frame-settings'].filter(Boolean).join(' ')}>
     {blankShell ? <main className="blank-route"><Routes>
       <Route path="/" element={<WelcomePage calm={calm} />} />
       <Route path="/welcome" element={<Navigate to="/" replace />} />
@@ -566,7 +567,7 @@ function AppFrame() {
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </main>
-      {!messagesOnly && <aside className="right-rail"><RightRail model={model} /></aside>}
+      {!messagesOnly && !settingsOnly && <aside className="right-rail"><RightRail model={model} /></aside>}
       <ReaderDock compose={() => openComposer()} contextAction={() => setCreateCommunityOpen(true)} contextLabel={t('Buat komunitas')} unread={unreadActivity} />
     </>}
     <AnimatePresence>{(composeOpen || profileModalOpen) && <motion.div
@@ -826,7 +827,6 @@ function SettingsPage({ model }: { model: Model }) {
         </button>)}
       </nav>
       <div className="settings-main">
-        <div className="settings-intro"><span className="settings-avatar"><Settings2 size={18} /></span><div><h2>{t('Atur Unsaid sesuai caramu.')}</h2><p>{t('Preferensi ini tersimpan di perangkat ini.')}</p></div></div>
         <div className="settings-panels" data-active={activeCategory}>
           <section className="settings-panel" data-category="preferensi">
             <SettingsGroup title={t('Tampilan')} description={t('Pilih suasana yang paling nyaman untuk membaca.')}>

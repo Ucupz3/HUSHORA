@@ -96,7 +96,8 @@ a.chat-file:hover { text-decoration: underline; }
 :root[data-reduce-motion='true'] .new-message-dialog[open] { animation: none; }
 
 @media (min-width: 1191px) {
-  .app-frame-messages > .main-column { grid-column: 2 / -1; }
+  .app-frame-messages > .main-column,
+  .app-frame-settings > .main-column { grid-column: 2 / -1; }
 }
 @media (max-width: 760px) {
   body:has(.app-frame-messages) { padding-bottom: 0; }
