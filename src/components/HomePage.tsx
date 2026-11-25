@@ -8,13 +8,10 @@ import { AppTabs } from './AppTabs'
 import PostCard from './PostCard'
 import { ReaderButton } from './ReaderControls'
 import { Avatar, EmptyState } from './ui'
-import { FeedLoadStage } from './Loading'
+import { FeedLoadStage, FEED_SPINNER_MS, FEED_READY_MS } from './Loading'
 import { afterStartup } from '../startupReady'
 
-// Demo only: allow the orbit breakout and a full turn before the skeleton.
-const DEMO_SPINNER_MS = 2800
-const DEMO_READY_MS = 3050
-
+// Demo loading follows the same spinner and skeleton timing as other pages.
 export default function HomePage({ model }: { model: Model }) {
   const t = useT()
   const [limit, setLimit] = useState(12)
@@ -24,8 +21,8 @@ export default function HomePage({ model }: { model: Model }) {
   const feedTimer = useRef<number | undefined>(undefined)
   useEffect(() => {
     const stopWaiting = afterStartup(() => {
-      skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), DEMO_SPINNER_MS)
-      feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), DEMO_READY_MS)
+      skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), FEED_SPINNER_MS)
+      feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), FEED_READY_MS)
     })
     return () => {
       stopWaiting()
@@ -39,11 +36,11 @@ export default function HomePage({ model }: { model: Model }) {
   const loadMore = () => {
     if (morePhase !== 'idle') return
     setMorePhase('spinner')
-    skeletonTimer.current = window.setTimeout(() => setMorePhase('skeleton'), DEMO_SPINNER_MS)
+    skeletonTimer.current = window.setTimeout(() => setMorePhase('skeleton'), FEED_SPINNER_MS)
     feedTimer.current = window.setTimeout(() => {
       setLimit(current => current + 12)
       setMorePhase('idle')
-    }, DEMO_READY_MS)
+    }, FEED_READY_MS)
   }
   return <>
     <header className="reader-heading"><h1>{t('Beranda')}</h1></header>

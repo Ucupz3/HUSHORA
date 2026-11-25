@@ -193,7 +193,7 @@
   transform-origin: 36px 36px;
 }
 .orbit-loader-rotor[data-spinning='true'] {
-  animation: orbit-loader-turn 1050ms linear infinite;
+  animation: orbit-loader-turn 850ms linear infinite;
 }
 @keyframes orbit-loader-turn {
   from { transform: rotate(0deg); }

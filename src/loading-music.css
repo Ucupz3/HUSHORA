@@ -131,3 +131,9 @@
 @media (max-width:760px) {
   .brand-spinner,.feed-load-center .brand-spinner,.api-content-spinner .brand-spinner { width:42px; height:42px; }
 }
+
+/* Match non-feed loading content to the home spinner's visible logo size. */
+.api-content-spinner .brand-spinner,
+.page-skeleton .brand-spinner { width:48px; height:48px; }
+.api-content-spinner .brand-glyph,
+.page-skeleton .brand-glyph { width:46px !important; height:46px !important; }

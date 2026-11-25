@@ -182,6 +182,8 @@ export const english: Record<string, string> = {
   "Tampilan": "Appearance",
   "Pilih suasana yang paling nyaman untuk membaca.": "Choose a comfortable reading experience.",
   "Ukuran teks cerita": "Story text size",
+  "Ukuran teks khusus": "Custom story text size",
+  "Ukuran khusus": "Custom size",
   "Standar": "Standard",
   "Besar": "Large",
   "Ekstra": "Extra large",

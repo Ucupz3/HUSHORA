@@ -3,6 +3,9 @@ import { afterStartup } from '../startupReady'
 import { useT } from '../language'
 import { BrandMark } from './ui'
 
+export const FEED_SPINNER_MS = 1900
+export const FEED_READY_MS = 2100
+
 export function BrandSpinner({ label }: { label: string }) {
   return <span className="brand-spinner" role="status" aria-label={label}>
     <BrandMark size={30} mode="loading" />
@@ -37,8 +40,8 @@ export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children
     let spinnerTimer: number | undefined
     let readyTimer: number | undefined
     const stopWaiting = afterStartup(() => {
-      spinnerTimer = window.setTimeout(() => setPhase('skeleton'), PAGE_SPINNER_MS)
-      readyTimer = window.setTimeout(() => setPhase('ready'), PAGE_READY_MS)
+      spinnerTimer = window.setTimeout(() => setPhase('skeleton'), FEED_SPINNER_MS)
+      readyTimer = window.setTimeout(() => setPhase('ready'), FEED_READY_MS)
     })
     return () => { stopWaiting(); window.clearTimeout(spinnerTimer); window.clearTimeout(readyTimer) }
   }, [kind])

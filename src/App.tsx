@@ -8,7 +8,7 @@ import { WelcomePage } from './components/WelcomePage'
 import { SendStoryDialog } from './components/SendStoryDialog'
 import { SwipeDismissGrip } from './components/SwipeDismissGrip'
 import { ThreadReplies } from './components/ThreadReplies'
-import { Menu as GlisseMenu, SegmentedControl } from 'glisse'
+import { Menu as GlisseMenu, SegmentedControl, Slider } from 'glisse'
 import { primaryColors } from './appearance'
 import { orbitIconSvg } from './brand'
 import { LanguageContext, useT, useTimeLabel } from './language'
@@ -107,10 +107,16 @@ function AppFrame() {
   const systemMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const calm = systemMotion
   const [readingSize, setReadingSize] = useState<string>(() => readStore('reading-size', 'Standar'))
+  const [readingCustomSize, setReadingCustomSize] = useState<number>(() => {
+    const saved = Number(readStore('reading-custom-size', 18))
+    return Number.isFinite(saved) ? Math.max(14, Math.min(28, saved)) : 18
+  })
   useEffect(() => {
-    document.documentElement.style.setProperty('--story-size', ({ Besar: '1.1875rem', Ekstra: '1.3125rem' } as Record<string,string>)[readingSize] || '1.0625rem')
+    const presetSize = ({ Besar: '1.1875rem', Ekstra: '1.3125rem' } as Record<string,string>)[readingSize]
+    document.documentElement.style.setProperty('--story-size', readingSize === 'Custom' ? readingCustomSize + 'px' : presetSize || '1.0625rem')
     writeStore('reading-size', readingSize)
-  }, [readingSize])
+    writeStore('reading-custom-size', readingCustomSize)
+  }, [readingSize, readingCustomSize])
   useLayoutEffect(() => {
     const palette = primaryColors.find(color => color.id === primaryColor) ?? primaryColors[0]
     const root = document.documentElement
@@ -488,7 +494,7 @@ function AppFrame() {
     primaryColor, setPrimaryColor,
     createCommunityOpen, setCreateCommunityOpen,
     posts, setPosts, usersById, currentUser, followedIds, mutedIds, blockedIds, joinedIds, activity, conversations, drafts,
-    readingSize, setReadingSize, calm, communities: allCommunities, isOnline, installAvailable: Boolean(installPrompt), installApp,
+    readingSize, setReadingSize, readingCustomSize, setReadingCustomSize, calm, communities: allCommunities, isOnline, installAvailable: Boolean(installPrompt), installApp,
     collections, savedCollections, profileEdit, setProfileEdit, unreadActivity, toast, setToast,
     composeOpen, setComposeOpen, composeText, setComposeText, composeTrackId, setComposeTrackId, composeTopic, setComposeTopic, composeCommunityId, setComposeCommunityId, editingPostId,
     composeAnonymous, setComposeAnonymous, composePoll, setComposePoll, pollQuestion, setPollQuestion,
@@ -827,8 +833,15 @@ function SettingsPage({ model }: { model: Model }) {
             <SettingsGroup title={t('Tampilan')} description={t('Pilih suasana yang paling nyaman untuk membaca.')}>
               <div className="reading-settings">
                 <h4>{t('Ukuran teks cerita')}</h4>
-                <ChoiceBar label={t('Ukuran teks cerita')} choices={['Standar', 'Besar', 'Ekstra']}
+                <ChoiceBar label={t('Ukuran teks cerita')} choices={['Standar', 'Besar', 'Ekstra', 'Custom']}
                   value={model.readingSize} onChange={model.setReadingSize} />
+                {model.readingSize === 'Custom' && <div className="reading-custom-control">
+                  <div className="reading-custom-heading"><span>{t('Ukuran khusus')}</span><output>{model.readingCustomSize} px</output></div>
+                  <Slider className="reading-font-slider" aria-label={t('Ukuran teks khusus')}
+                    min={14} max={28} step={1} value={model.readingCustomSize}
+                    onValueChange={model.setReadingCustomSize} />
+                  <div className="reading-custom-range" aria-hidden="true"><span>14 px</span><span>28 px</span></div>
+                </div>}
                 <p className="reading-sample">Kadang pengen ke coffee shop sendirian. Cuma pengen duduk aja.</p>
               </div>
               <fieldset className="primary-palette">
