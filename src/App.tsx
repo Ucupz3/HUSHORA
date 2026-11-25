@@ -581,7 +581,7 @@ function AppFrame() {
     </motion.div>}</AnimatePresence>
     {sharedStory && <SendStoryDialog post={sharedStory} recipients={recipients}
       onClose={() => setSharedStoryId('')} onCopied={() => setToast(t('Tautan cerita disalin'))}
-      onSend={recipientId => sendStoryTo(sharedStory.id, recipientId)} />}
+      onSend={recipientIds => recipientIds.forEach(recipientId => sendStoryTo(sharedStory.id, recipientId))} />}
     <Toast message={toast} onClose={() => setToast('')} />
   </div></MotionConfig></EffectsContext.Provider>
 }

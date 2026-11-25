@@ -88,12 +88,12 @@ a.chat-file:hover { text-decoration: underline; }
 }
 .new-message-person > span:nth-child(2) { flex: 1; min-width: 0; }
 .new-message-person small { display: block; color: var(--muted); }
-.new-message-person[aria-pressed='true'], .new-message-person:hover {
-  border-color: var(--line-strong);
-  background: var(--accent-soft);
-}
-.new-message-person > svg { color: var(--accent); }
+.new-message-person:hover { background: var(--surface-soft); }
 :root[data-reduce-motion='true'] .new-message-dialog[open] { animation: none; }
+
+@media (max-width: 560px) {
+  .new-message-dialog.is-expanded .new-message-people { max-height: calc(100dvh - 13rem); }
+}
 
 @media (min-width: 1191px) {
   .app-frame-messages > .main-column,

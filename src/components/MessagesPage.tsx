@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent, PointerEvent as ReactPointerEvent } from '
 import { motion } from 'motion/react'
 import { Menu } from 'glisse'
 import type { MenuEntry } from 'glisse'
-import { ArrowLeft, Ban, Bell, BellOff, Check, ChevronRight, FileText, ImagePlus, Mail, MessageSquareText, MoreHorizontal, PenLine, Pin, Plus, Search, Send, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowLeft, Ban, Bell, BellOff, ChevronRight, FileText, ImagePlus, Mail, Maximize2, MessageSquareText, Minimize2, MoreHorizontal, PenLine, Pin, Plus, Search, Send, Trash2, UserRound, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { readChatAttachment, saveChatAttachment } from '../chatAttachments'
 import { getTrack } from '../music'
@@ -171,23 +171,24 @@ function NewMessageDialog({ people, onClose, onSelect, calm }: {
   const t = useT()
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
-  const [recipient, setRecipient] = useState('')
+  const [expanded, setExpanded] = useState(false)
   const matches = people.filter(user => (user.name + ' @' + user.username).toLowerCase().includes(query.trim().toLowerCase()))
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
-  return <dialog className="send-story-dialog new-message-dialog" ref={dialog} aria-labelledby="new-message-title"
+  return <dialog className={'send-story-dialog new-message-dialog' + (expanded ? ' is-expanded' : '')} ref={dialog} aria-labelledby="new-message-title"
     onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-    <motion.form className="send-story-inner" initial={calm ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }} onSubmit={event => {
-        event.preventDefault()
-        if (!recipient) return
-        dialog.current?.close()
-        onSelect(recipient)
-      }}>
+    <motion.div className="send-story-inner" initial={calm ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}>
       <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={() => dialog.current?.close()} />
       <header className="send-story-header">
         <h2 id="new-message-title">{t('Pesan baru')}</h2>
-        <button type="button" className="icon-button quiet" aria-label={t('Tutup')}
-          onClick={() => dialog.current?.close()}><X size={20} /></button>
+        <div className="send-story-header-actions">
+          <button type="button" className="icon-button quiet sheet-expand-button" aria-label={expanded ? t('Kecilkan tampilan') : t('Perbesar tampilan')}
+            aria-pressed={expanded} title={expanded ? t('Kecilkan tampilan') : t('Perbesar tampilan')} onClick={() => setExpanded(value => !value)}>
+            {expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
+          <button type="button" className="icon-button quiet" aria-label={t('Tutup')}
+            onClick={() => dialog.current?.close()}><X size={20} /></button>
+        </div>
       </header>
       <label className="send-story-search"><Search size={18} />
         <input autoFocus type="search" value={query} placeholder={t('Cari nama atau nama pengguna')} aria-label={t('Cari nama atau nama pengguna')}
@@ -195,15 +196,11 @@ function NewMessageDialog({ people, onClose, onSelect, calm }: {
       </label>
       <div className="new-message-people">
         {matches.length ? matches.map(user => <button key={user.id} type="button" className="new-message-person"
-          aria-pressed={user.id === recipient} onClick={() => setRecipient(user.id)}>
+          onClick={() => { dialog.current?.close(); onSelect(user.id) }}>
           <Avatar user={user} /><span><strong>{user.name}</strong><small>@{user.username}</small></span>
-          {recipient === user.id && <Check size={18} />}
         </button>) : <p className="inbox-empty">{t('Tidak ada pengguna yang cocok.')}</p>}
       </div>
-      <footer className="send-story-actions">
-        <button type="submit" className="button button-primary" disabled={!recipient}>{t('Mulai percakapan')}<ChevronRight size={17} /></button>
-      </footer>
-    </motion.form>
+    </motion.div>
   </dialog>
 }
 
