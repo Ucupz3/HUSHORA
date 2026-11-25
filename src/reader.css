@@ -431,5 +431,6 @@ button, select { font-family: inherit; }
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
   }
+  .app-frame:not(.app-frame-blank) > .right-rail { padding-right: 12px; }
   .app-frame:not(.app-frame-blank) > .right-rail > .right-rail-inner { position: static; }
 }
