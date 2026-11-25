@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { PointerEvent, ReactNode } from 'react'
 import { orbitCompanion } from '../brand'
 import { OrbitLoader } from './OrbitLoader'
+import { OrbitGradient } from './OrbitGradient'
 import type { User } from '../types'
 
 export function Avatar({ user, size = 'md', className = '' }: { user: User; size?: 'xs' | 'sm' | 'md' | 'lg'; className?: string }) {
@@ -55,17 +56,7 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
           <stop offset="1" stopColor="var(--companion-accent)" />
         </linearGradient>
         {/* Both depth layers share this rotating light in the ring's own coordinate space. */}
-        <linearGradient id={ring} gradientUnits="objectBoundingBox" x1="0" y1=".65" x2="1" y2=".35">
-          <stop stopColor="var(--companion-glint)" />
-          <stop offset=".18" stopColor="var(--companion-glint)" />
-          <stop offset=".43" stopColor="var(--companion-accent)" />
-          <stop offset=".72" stopColor="var(--companion-accent)" />
-          <stop offset="1" stopColor="var(--companion-orbit-shadow)" />
-          {!calm && <animateTransform attributeName="gradientTransform" type="rotate"
-            from="0 .5 .5" to="360 .5 .5"
-            dur={mode === 'hero' ? '5.2s' : '5.8s'}
-            repeatCount="indefinite" />}
-        </linearGradient>
+        <OrbitGradient id={ring} duration={calm ? undefined : mode === 'hero' ? '5.2s' : '5.8s'} />
         <mask id={backMask} maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
           <rect width="72" height="72" fill="white" />
           <path d={orbitCompanion.silhouette} fill="black" />
