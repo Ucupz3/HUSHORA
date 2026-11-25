@@ -24,6 +24,12 @@ try {
   }
 } catch { /* Defaults apply if storage is unavailable. */ }
 
+// The splash can move before React mounts, while still respecting reduced motion.
+if (startup && !reduceMotion.matches) {
+  const light = startup.querySelector<SVGAnimationElement>('#startup-ring-light')
+  light?.beginElement?.()
+}
+
 function StartupReady() {
   React.useEffect(() => {
     if (!startup) return

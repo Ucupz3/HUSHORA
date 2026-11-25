@@ -1,5 +1,7 @@
 /* Orbit Companion — one continuous motion system, shared by splash and app. */
 .companion-motion {
+  --companion-orbit-shadow: color-mix(in srgb, var(--companion-deep) 68%, var(--companion-accent));
+  --companion-star-glow: color-mix(in srgb, var(--companion-accent) 80%, #fff);
   --companion-float-duration: 4.4s;
   --companion-orbit-duration: 4.6s;
   --companion-float-delay: 0s;
@@ -40,6 +42,9 @@
   transform-box: fill-box;
   transform-origin: center;
 }
+.companion-face {
+  animation: companion-glance 6.4s ease-in-out infinite;
+}
 .companion-eyes {
   animation: companion-blink 5.6s ease-in-out infinite;
   transition: opacity .15s ease;
@@ -49,15 +54,19 @@
   transform-origin: 64px 9px;
   animation: companion-star 4.6s ease-in-out infinite;
 }
-[data-mode='hero'] .companion-face { animation: companion-glance 8s ease-in-out infinite; }
+[data-mode='hero'] .companion-face { animation-duration: 8s; }
 [data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
 [data-mode='hero'] .companion-happy { animation: companion-hero-smile 8s ease-in-out infinite; }
 [data-mode='loading'] .companion-float {
   animation-name: companion-loading-hop;
   animation-timing-function: cubic-bezier(.42,0,.58,1);
 }
+[data-mode='loading'] .companion-face { animation-duration: 3.6s; }
 [data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
 [data-mode='loading'] .companion-spark { animation-duration: 1.8s; }
+[data-mode='startup'] .companion-face {
+  animation: companion-greet 1.3s ease-in-out both, companion-glance 6.4s 1.3s ease-in-out infinite;
+}
 [data-mode='startup'] .companion-eyes {
   animation: companion-startup-blink .74s .10s ease-in-out both, companion-blink 5.6s .84s ease-in-out infinite;
 }
@@ -134,15 +143,37 @@
   35% { transform: scaleY(.10); }
 }
 @keyframes companion-star {
-  0%, 100% { transform: translate(0,0) scale(.92); opacity: .86; }
-  28% { transform: translate(0,-1.2px) rotate(8deg) scale(1.12); opacity: 1; }
-  48% { transform: translate(-.5px,0) rotate(-9deg) scale(.72); opacity: .58; }
-  68% { transform: translate(.3px,-.7px) rotate(6deg) scale(1.04); opacity: 1; }
+  0%, 100% {
+    transform: translate(0,0) scale(.92); opacity: .86;
+    filter: drop-shadow(0 0 .45px color-mix(in srgb, var(--companion-star-glow) 18%, transparent))
+            drop-shadow(0 0 1px transparent);
+  }
+  28% {
+    transform: translate(0,-1.2px) rotate(8deg) scale(1.19); opacity: 1;
+    filter: drop-shadow(0 0 1.9px var(--companion-star-glow))
+            drop-shadow(0 0 4.5px color-mix(in srgb, var(--companion-accent) 68%, transparent));
+  }
+  48% {
+    transform: translate(-.5px,0) rotate(-9deg) scale(.72); opacity: .58;
+    filter: drop-shadow(0 0 .2px transparent) drop-shadow(0 0 .4px transparent);
+  }
+  68% {
+    transform: translate(.3px,-.7px) rotate(6deg) scale(1.06); opacity: 1;
+    filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--companion-star-glow) 70%, transparent))
+            drop-shadow(0 0 2.6px color-mix(in srgb, var(--companion-accent) 35%, transparent));
+  }
 }
+/* The oval eyes travel as a pair, independently of blinks and facial expressions. */
 @keyframes companion-glance {
-  0%, 14%, 77%, 100% { transform: translate(0,0); }
-  28%, 39% { transform: translate(2.3px,-1.3px); }
-  54%, 64% { transform: translate(-1.7px,.35px); }
+  0%, 9%, 90%, 100% { transform: translate(0,0); }
+  23%, 36% { transform: translate(4.1px,-1.2px); }
+  47%, 55% { transform: translate(.6px,-2.6px); }
+  68%, 81% { transform: translate(-3.8px,.4px); }
+}
+@keyframes companion-greet {
+  0%, 12% { transform: translate(-3.1px,.7px); }
+  42%, 58% { transform: translate(3.8px,-1.6px); }
+  84%, 100% { transform: translate(0,0); }
 }
 @keyframes companion-hero-eyes {
   0%, 16%, 24%, 43%, 66%, 100% { opacity: 1; transform: scaleY(1); }

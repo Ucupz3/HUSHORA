@@ -51,11 +51,17 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
           <stop offset=".62" stopColor="currentColor" />
           <stop offset="1" stopColor="var(--companion-accent)" />
         </linearGradient>
-        <linearGradient id={ring} gradientUnits="userSpaceOnUse" x1="-32" y1="6" x2="32" y2="-8">
+        {/* Both depth layers share this rotating light in the ring's own coordinate space. */}
+        <linearGradient id={ring} gradientUnits="objectBoundingBox" x1="0" y1=".65" x2="1" y2=".35">
           <stop stopColor="var(--companion-glint)" />
-          <stop offset=".31" stopColor="var(--companion-accent)" />
-          <stop offset=".55" stopColor="var(--companion-accent)" />
-          <stop offset="1" stopColor="var(--companion-deep)" />
+          <stop offset=".18" stopColor="var(--companion-glint)" />
+          <stop offset=".43" stopColor="var(--companion-accent)" />
+          <stop offset=".72" stopColor="var(--companion-accent)" />
+          <stop offset="1" stopColor="var(--companion-orbit-shadow)" />
+          {!calm && <animateTransform attributeName="gradientTransform" type="rotate"
+            from="0 .5 .5" to="360 .5 .5"
+            dur={mode === 'loading' ? '2.1s' : mode === 'hero' ? '5.2s' : '5.8s'}
+            repeatCount="indefinite" />}
         </linearGradient>
         <mask id={backMask} maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
           <rect width="72" height="72" fill="white" />

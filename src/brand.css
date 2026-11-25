@@ -31,5 +31,5 @@
 .feed-load-center .brand-spinner { width: 48px; height: 48px; }
 .feed-load-center .brand-spinner .brand-glyph { width: 46px !important; height: 46px !important; }
 @media (max-width: 760px) {
-  .welcome-art .art-mark { width: clamp(90px, 28vw, 145px); }
+  .welcome-art .art-mark { width: clamp(112px, min(40vw, 22svh), 184px); }
 }

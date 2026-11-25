@@ -279,19 +279,34 @@
 .app-frame-blank:has(.welcome-page), .blank-route:has(.welcome-page) { min-height: 100svh; }
 @media (max-width: 760px) {
   body:has(.app-frame-blank) { padding-bottom: 0; }
-  .welcome-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.4rem; padding-top: calc(5.25rem + env(safe-area-inset-top)); padding-bottom: 4.5rem; }
+  .welcome-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: clamp(.8rem, 2.5svh, 1.4rem);
+    padding-top: calc(4.75rem + env(safe-area-inset-top));
+    padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+  }
   .landing-header { inset-block-start: calc(1rem + env(safe-area-inset-top)); }
   .landing-header nav { display: none; }
   .landing-header-signin { min-height: 44px; }
   .welcome-copy h1 { font-size: clamp(2.55rem, 10.8vw, 4.5rem); margin: .65rem 0 .6rem; }
   .welcome-copy > p { max-width: 37ch; margin: 0; line-height: 1.5; }
   .welcome-actions { margin-top: 1rem; }
-  .welcome-art { position: relative; inset: auto; width: 100%; max-width: 31rem; justify-self: center; min-height: clamp(11.25rem, 32svh, 18rem); opacity: 1; transform: none; }
-  .landing-hero-orbit { width: min(67%, 16rem); }
-  .art-mark { width: clamp(65px, 21vw, 104px); height: auto; aspect-ratio: 1; border-radius: 29%; }
-  .art-note { display: block; max-width: min(40%, 11rem); padding: .38rem .56rem; font-size: clamp(.68rem, 2.8vw, .84rem); }
-  .note-one { top: 10%; left: 1%; }
-  .note-two { right: 1%; bottom: 15%; }
+  .welcome-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 31rem;
+    justify-self: center;
+    min-height: clamp(12.75rem, min(83vw, 38svh), 20rem);
+    opacity: 1;
+    transform: none !important;
+  }
+  .landing-hero-orbit { width: min(86%, 18.5rem, 36svh); }
+  .art-note { display: block; max-width: min(40%, 10rem); padding: .45rem .62rem; font-size: clamp(.72rem, 2.9vw, .86rem); }
+  .welcome-art .note-one { top: 4%; left: 0; max-width: min(42%, 10rem); --note-drift: -7px; }
+  .welcome-art .note-two { right: 0; bottom: 5%; --note-drift: 8px; }
   .landing-scroll-link { bottom: .65rem; }
   .landing-section { grid-template-columns: minmax(0, 1fr); gap: 1.65rem; }
   .landing-room-choices { max-width: none; }
