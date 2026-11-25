@@ -32,7 +32,7 @@ import { Avatar, EmptyState, SectionLabel, Toast, Wordmark } from './components/
 const HomePage = lazy(() => import('./components/HomePage'))
 const MessagesPage = lazy(() => import('./components/MessagesPage').then(module => ({ default: module.MessagesPage })))
 
-type ProfileEdit = { name: string; bio: string }
+type ProfileEdit = { name: string; username: string; bio: string }
 type SavedCollections = Record<string, string[]>
 
 const communityIconChoices: { id: string; label: string; Icon: LucideIcon }[] = [
@@ -137,7 +137,10 @@ function AppFrame() {
   const [drafts, setDrafts] = useState<Draft[]>(() => readStore('drafts', []))
   const [collections, setCollections] = useState<string[]>(() => readStore('collections', ['Favorit', 'Baca nanti', 'Obrolan penting']))
   const [savedCollections, setSavedCollections] = useState<SavedCollections>(() => readStore('saved-collections', {}))
-  const [profileEdit, setProfileEdit] = useState<ProfileEdit>(() => readStore('profile', { name: users[0].name, bio: users[0].bio }))
+  const [profileEdit, setProfileEdit] = useState<ProfileEdit>(() => {
+    const saved = readStore<Partial<ProfileEdit>>('profile', {})
+    return { name: saved.name ?? users[0].name, username: saved.username ?? users[0].username, bio: saved.bio ?? users[0].bio }
+  })
   const [toast, setToast] = useState('')
   const [sharedStoryId, setSharedStoryId] = useState('')
   const [composeOpen, setComposeOpen] = useState(false)
@@ -986,7 +989,29 @@ function Composer({ model }: { model: Model }) {
 
 function ProfileEditor({ model }: { model: Model }) {
   const t = useT()
-  return <form className="profile-editor" role="dialog" aria-modal="true" onSubmit={model.updateProfile}><header className="modal-header"><button type="button" className="icon-button quiet" onClick={() => model.setProfileModalOpen(false)} aria-label={t('Tutup')}><X size={19} /></button><h2>{t('Edit profil')}</h2><button className="button button-primary button-small" type="submit">{t('Simpan')}</button></header><div className="editor-cover"><Avatar user={model.currentUser} size="lg" /></div><label className="form-label">{t('Nama')}<input maxLength={60} value={model.profileEdit.name} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, name: event.target.value }))} required /></label><label className="form-label">Bio<textarea rows={3} maxLength={160} value={model.profileEdit.bio} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, bio: event.target.value }))} /></label><p className="form-help">{t('Bio kamu bisa memuat hingga 160 karakter.')}</p></form>
+  const interests = model.currentUser.interests ?? []
+  return <form className="profile-editor" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title" onSubmit={model.updateProfile}>
+    <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={() => model.setProfileModalOpen(false)} />
+    <header className="modal-header profile-editor-header">
+      <button type="button" className="profile-editor-cancel" onClick={() => model.setProfileModalOpen(false)}>{t('Batal')}</button>
+      <h2 id="profile-editor-title">{t('Edit profil')}</h2>
+      <button className="profile-editor-done" type="submit">{t('Simpan')}</button>
+    </header>
+    <div className="profile-edit-scroll">
+      <div className="profile-edit-card">
+        <div className="profile-edit-row profile-edit-name-row">
+          <label className="profile-edit-field">{t('Nama')}<input autoComplete="name" maxLength={60} value={model.profileEdit.name} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, name: event.target.value }))} required /></label>
+          <Avatar user={model.currentUser} size="md" />
+        </div>
+        <label className="profile-edit-row profile-edit-field">{t('Username')}<span className="profile-username-input"><span aria-hidden="true">@</span><input autoComplete="username" maxLength={30} pattern="[A-Za-z0-9._]+" value={model.profileEdit.username} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, username: event.target.value.replace(/^@/, '') }))} required /></span></label>
+        <label className="profile-edit-row profile-edit-field">Bio<textarea rows={3} maxLength={160} value={model.profileEdit.bio} onChange={(event) => model.setProfileEdit((old: ProfileEdit) => ({ ...old, bio: event.target.value }))} /><small>{t('Bio kamu bisa memuat hingga 160 karakter.')}</small></label>
+        <section className="profile-edit-row profile-edit-interests" aria-label={t('Minat')}>
+          <strong>{t('Minat')}</strong>
+          {interests.length ? <div>{interests.map((interest: string) => <span key={interest}>{interest}</span>)}</div> : <p>{t('Topik yang kamu ikuti akan muncul di sini.')}</p>}
+        </section>
+      </div>
+    </div>
+  </form>
 }
 
 function CreateCommunity({ onClose, onCreate }: {

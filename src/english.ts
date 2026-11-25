@@ -277,6 +277,8 @@ export const english: Record<string, string> = {
   "Bagikan cerita": "Post story",
   "Simpan": "Save",
   "Nama": "Name",
+  "Username": "Username",
+  "Minat": "Interests",
   "Bio kamu bisa memuat hingga 160 karakter.": "Your bio can have up to 160 characters.",
   "Buat ruang baru": "Create a new space",
   "Buat tempat untuk percakapan yang punya satu benang merah.": "Start a space for conversations around a shared interest.",
