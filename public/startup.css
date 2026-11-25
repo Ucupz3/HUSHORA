@@ -59,10 +59,10 @@
   100% { transform: none; opacity: 1; }
 }
 @keyframes startup-companion-orbit {
-  0% { opacity: 0; transform: rotate(-75deg) scale(.66,.13); }
-  38% { opacity: .85; transform: rotate(-23deg) scale(.96,.64); }
-  70% { opacity: 1; transform: rotate(10deg) scale(1.06,1.10); }
-  100% { opacity: 1; transform: none; }
+  0% { transform: rotate(-20deg) scale(.68,.07) rotate(20deg); }
+  38% { transform: rotate(-35deg) scale(.96,.64) rotate(20deg); }
+  70% { transform: rotate(-12deg) scale(1.03,1.10) rotate(20deg); }
+  100% { transform: rotate(-20deg) scale(1,1) rotate(20deg); }
 }
 @keyframes startup-companion-spark {
   0% { opacity: 0; transform: rotate(-45deg) scale(.1); }

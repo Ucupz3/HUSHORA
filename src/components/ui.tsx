@@ -26,9 +26,7 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
   const body = id + '-body'
   const ring = id + '-ring'
   const backMask = id + '-back-mask'
-  const backRing = id + '-back-ring'
   const frontClip = id + '-front-clip'
-  const backClip = id + '-back-clip'
 
   function lookAt(event: PointerEvent<HTMLSpanElement>) {
     if (calm || mode === 'loading' || event.pointerType !== 'mouse') return
@@ -53,32 +51,25 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
           <stop offset=".62" stopColor="currentColor" />
           <stop offset="1" stopColor="var(--companion-accent)" />
         </linearGradient>
-        <linearGradient id={ring} x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={ring} gradientUnits="userSpaceOnUse" x1="-32" y1="6" x2="32" y2="-8">
           <stop stopColor="var(--companion-glint)" />
-          <stop offset=".28" stopColor="var(--companion-accent)" />
-          <stop offset=".69" stopColor="var(--companion-deep)" stopOpacity=".7" />
-          <stop offset="1" stopColor="var(--companion-deep)" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={backRing} x1="0" y1="0" x2="1" y2="0">
-          <stop stopColor="var(--companion-accent)" />
-          <stop offset=".55" stopColor="var(--companion-accent)" stopOpacity=".6" />
-          <stop offset="1" stopColor="var(--companion-accent)" stopOpacity="0" />
+          <stop offset=".31" stopColor="var(--companion-accent)" />
+          <stop offset=".55" stopColor="var(--companion-accent)" />
+          <stop offset="1" stopColor="var(--companion-deep)" />
         </linearGradient>
         <mask id={backMask} maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
           <rect width="72" height="72" fill="white" />
           <path d={orbitCompanion.silhouette} fill="black" />
         </mask>
-        <clipPath id={frontClip}><path d="M-10 52.3 82 19.5 82 82 -10 82Z" /></clipPath>
-        <clipPath id={backClip}><path d="M-10 52.3 82 19.5 82 -10 -10 -10Z" /></clipPath>
+        <clipPath id={frontClip}><rect x="-36" y="0" width="72" height="18" /></clipPath>
       </defs>
       <g className="companion-float">
         <g className="companion-react">
           <g mask={`url(#${backMask})`}>
             <g className="companion-orbit">
-              <path d={orbitCompanion.back} stroke={`url(#${backRing})`}
-                strokeWidth="4" strokeLinecap="round" opacity=".82" />
-              <path className="companion-ring-light companion-ring-light-back" d={orbitCompanion.loop}
-                pathLength="100" clipPath={`url(#${backClip})`} />
+              <g transform={orbitCompanion.ringTransform}>
+                <path d={orbitCompanion.ring} fill={`url(#${ring})`} fillRule="evenodd" />
+              </g>
             </g>
           </g>
           <g className="companion-body">
@@ -96,9 +87,10 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
             </g>
           </g>
           <g className="companion-orbit">
-            <path d={orbitCompanion.front} stroke={`url(#${ring})`} strokeWidth="6.1" strokeLinecap="round" />
-            <path className="companion-ring-light companion-ring-light-front" d={orbitCompanion.loop}
-              pathLength="100" clipPath={`url(#${frontClip})`} />
+            <g transform={orbitCompanion.ringTransform}>
+              <path d={orbitCompanion.ring} fill={`url(#${ring})`} fillRule="evenodd"
+                clipPath={`url(#${frontClip})`} />
+            </g>
           </g>
           <path className="companion-spark" d={orbitCompanion.sparkle} fill="currentColor" />
         </g>

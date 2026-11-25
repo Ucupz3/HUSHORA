@@ -2,28 +2,22 @@
 .companion-motion {
   --companion-float-duration: 4.4s;
   --companion-orbit-duration: 4.6s;
-  --companion-light-duration: 3.4s;
   --companion-float-delay: 0s;
   --companion-orbit-delay: 0s;
-  --companion-light-delay: 0s;
 }
 .companion-motion[data-mode='hero'] {
   --companion-float-duration: 5.2s;
   --companion-orbit-duration: 5.4s;
-  --companion-light-duration: 3.2s;
 }
 .companion-motion[data-mode='loading'] {
   --companion-float-duration: 1.8s;
   --companion-orbit-duration: 2.1s;
-  --companion-light-duration: 1.35s;
 }
 .companion-motion[data-mode='startup'] {
   --companion-float-duration: 3.5s;
   --companion-orbit-duration: 3.6s;
-  --companion-light-duration: 2.3s;
   --companion-float-delay: .67s;
   --companion-orbit-delay: .67s;
-  --companion-light-delay: .24s;
 }
 .companion-float, .companion-react, .companion-orbit, .companion-spark {
   transform-box: view-box;
@@ -54,20 +48,6 @@
 .companion-spark {
   transform-origin: 64px 9px;
   animation: companion-star 4.6s ease-in-out infinite;
-}
-.companion-ring-light {
-  fill: none;
-  stroke: var(--companion-glint, #fff);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 9 91;
-  stroke-dashoffset: 100;
-  animation: companion-ring-travel var(--companion-light-duration) var(--companion-light-delay) linear infinite;
-}
-.companion-ring-light-front { opacity: .88; }
-.companion-ring-light-back { opacity: .48; stroke-width: 2; }
-[data-mode='hero'] .companion-ring-light-front {
-  filter: drop-shadow(0 0 2px var(--companion-accent));
 }
 [data-mode='hero'] .companion-face { animation: companion-glance 8s ease-in-out infinite; }
 [data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
@@ -128,23 +108,23 @@
   51% { transform: translateY(-3px) rotate(5deg) scale(1.015,1); }
   76% { transform: translateY(2px) rotate(2deg) scale(1.045,.93); }
 }
-/* Both ring halves share this transform and clock. The front/back seam never separates. */
+/* The two depth layers use the same annulus and clock. Scale along the
+   tilted ring's own plane, so the silhouette stays elliptical as it precesses. */
 @keyframes companion-precess {
-  0% { transform: rotate(0deg) scale(1,1); }
-  8.333% { transform: rotate(-12.5deg) scale(0.997,0.827); }
-  16.667% { transform: rotate(-21.651deg) scale(0.988,0.827); }
-  25% { transform: rotate(-25deg) scale(0.976,1); }
-  33.333% { transform: rotate(-21.651deg) scale(0.964,1.173); }
-  41.667% { transform: rotate(-12.5deg) scale(0.955,1.173); }
-  50% { transform: rotate(0deg) scale(0.952,1); }
-  58.333% { transform: rotate(12.5deg) scale(0.955,0.827); }
-  66.667% { transform: rotate(21.651deg) scale(0.964,0.827); }
-  75% { transform: rotate(25deg) scale(0.976,1); }
-  83.333% { transform: rotate(21.651deg) scale(0.988,1.173); }
-  91.667% { transform: rotate(12.5deg) scale(0.997,1.173); }
-  100% { transform: rotate(0deg) scale(1,1); }
+  0% { transform: rotate(-20deg) scale(1,1) rotate(20deg); }
+  8.333% { transform: rotate(-28.25deg) scale(0.997,0.89) rotate(20deg); }
+  16.667% { transform: rotate(-33.338deg) scale(0.988,0.84) rotate(20deg); }
+  25% { transform: rotate(-35deg) scale(0.976,0.95) rotate(20deg); }
+  33.333% { transform: rotate(-33.338deg) scale(0.964,1.12) rotate(20deg); }
+  41.667% { transform: rotate(-28.25deg) scale(0.955,1.16) rotate(20deg); }
+  50% { transform: rotate(-20deg) scale(0.952,1) rotate(20deg); }
+  58.333% { transform: rotate(-10.25deg) scale(0.955,0.89) rotate(20deg); }
+  66.667% { transform: rotate(-2.162deg) scale(0.964,0.84) rotate(20deg); }
+  75% { transform: rotate(1deg) scale(0.976,0.95) rotate(20deg); }
+  83.333% { transform: rotate(-2.162deg) scale(0.988,1.12) rotate(20deg); }
+  91.667% { transform: rotate(-10.25deg) scale(0.997,1.16) rotate(20deg); }
+  100% { transform: rotate(-20deg) scale(1,1) rotate(20deg); }
 }
-@keyframes companion-ring-travel { to { stroke-dashoffset: 0; } }
 @keyframes companion-blink {
   0%, 69%, 77%, 85%, 92%, 100% { transform: scaleY(1); }
   73%, 88.5% { transform: scaleY(.12); }
