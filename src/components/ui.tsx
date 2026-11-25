@@ -3,14 +3,14 @@ import { useContext, useState } from 'react'
 import { motion, MotionConfigContext } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, UserRound } from 'lucide-react'
 import type { User } from '../types'
 
 export function Avatar({ user, size = 'md', className = '' }: { user: User; size?: 'xs' | 'sm' | 'md' | 'lg'; className?: string }) {
   const [failed, setFailed] = useState(false)
   return (
-    <span className={'avatar avatar-' + size + ' ' + className} aria-label={user.name}>
-      {!failed ? <img src={user.avatar} alt="" loading="lazy" onError={() => setFailed(true)} /> : <span>{user.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span>}
+    <span className={'avatar avatar-' + size + ' ' + className + (failed ? ' avatar-placeholder' : '')} aria-label={user.name}>
+      {!failed ? <img src={user.avatar} alt="" loading="lazy" onError={() => setFailed(true)} /> : <UserRound className="avatar-placeholder-icon" aria-hidden="true" />}
     </span>
   )
 }
