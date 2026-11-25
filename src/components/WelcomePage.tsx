@@ -32,14 +32,17 @@ export function WelcomePage({ calm }: { calm: boolean }) {
   const artRotate = useTransform(heroProgress, [0, 1], [0, 10])
 
   return <div className="landing-site" id="awal">
-    {!calm && <motion.div className="landing-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />}
+    {/* Sections below the hero are paused for now. Re-enable the progress bar when they return. */}
+    {/* {!calm && <motion.div className="landing-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />} */}
     <section ref={heroRef} className="welcome-page" aria-labelledby="landing-title">
       <header className="landing-header">
         <Link to="/" aria-label="Unsaid"><Wordmark /></Link>
+        {/* Landing sections are hidden temporarily, so their in-page links are paused too.
         <nav aria-label={t('Jelajahi Unsaid')}>
           <a href="#cerita">{t('Cara kerja')}</a>
           <a href="#ruang">{t('Komunitas')}</a>
         </nav>
+        */}
         <Link className="landing-header-signin" to="/signin">{t('Masuk')} <ArrowUpRight size={15} aria-hidden="true" /></Link>
       </header>
       <div className="welcome-copy">
@@ -68,8 +71,9 @@ export function WelcomePage({ calm }: { calm: boolean }) {
           {t('Kadang cukup didengar.')}
         </div>
       </motion.div>
-      <a className="landing-scroll-link" href="#cerita"><ArrowDown size={17} aria-hidden="true" />{t('Lihat cara kerjanya')}</a>
+      {/* <a className="landing-scroll-link" href="#cerita"><ArrowDown size={17} aria-hidden="true" />{t('Lihat cara kerjanya')}</a> */}
     </section>
+    {/* Landing sections temporarily hidden. Restore this block to bring the full landing page back.
     <StoryShowcase calm={calm} />
     <RoomPreview calm={calm} />
     <section className="landing-close" aria-labelledby="landing-close-title">
@@ -89,6 +93,7 @@ export function WelcomePage({ calm }: { calm: boolean }) {
       <a href="#awal" aria-label={t('Kembali ke atas')}><ArrowUp size={17} aria-hidden="true" /></a>
       <span>© 2026 LangitKode.id Studio</span>
     </footer>
+    */}
   </div>
 }
 
