@@ -689,16 +689,16 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
 .post-like-icon { display: inline-grid; flex: 0 0 18px; width: 18px; height: 18px; place-items: center; }
 
 
-@media (hover: hover) and (pointer: fine) {
-  .trend-row::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: var(--line);
-    pointer-events: none;
-  }
+.trend-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
 
+@media (hover: hover) and (pointer: fine) {
   .trend-row,
   .suggest-row,
   .rail-community {
