@@ -413,3 +413,23 @@ button, select { font-family: inherit; }
   }
   .main-column .profile-header-actions { padding-top: 1.15rem; }
 }
+
+@media (min-width: 1191px) {
+  html { height: 100%; scrollbar-gutter: auto; }
+  body:has(.app-frame:not(.app-frame-blank)) { height: 100%; overflow: hidden; }
+  .app-frame:not(.app-frame-blank) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  .app-frame:not(.app-frame-blank) > .main-column,
+  .app-frame:not(.app-frame-blank) > .right-rail {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+  .app-frame:not(.app-frame-blank) > .right-rail > .right-rail-inner { position: static; }
+}
