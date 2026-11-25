@@ -410,9 +410,7 @@ button, select { font-family: inherit; }
     position: sticky;
     z-index: 9;
     top: calc(53px + env(safe-area-inset-top));
-    background: var(--glass);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
+    background: var(--bg);
   }
   .main-column .profile-header-actions { padding-top: 1.15rem; }
 }
@@ -464,22 +462,3 @@ button, select { font-family: inherit; }
 }
 
 
-/* Temporary A/B test via ?glass-test=off. Tint and animations stay intact. */
-:root[data-glass-test='off'] :is(
-  .lg-glass,
-  .lg-menu-surface,
-  .lg-slider-thumb,
-  .lg-switch-thumb,
-  .mobile-header,
-  .main-column > .app-tabs,
-  .modal-backdrop,
-  .art-note,
-  .cover-symbol
-) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-:root[data-glass-test='off'] .send-story-dialog::backdrop {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
