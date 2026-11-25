@@ -485,3 +485,48 @@ button, select { font-family: inherit; }
 @media (max-width: 760px) {
   :root .thread-back { top: calc(53px + env(safe-area-inset-top)); }
 }
+
+/* Keep page title bars and their first content gap aligned across routes. */
+:root {
+  --page-titlebar-height: 72px;
+  --page-titlebar-height-mobile: 58px;
+  --page-content-gap: 16px;
+}
+.main-column > .page-header,
+.main-column .messages-heading,
+.main-column .reader-heading,
+.main-column .chat-header,
+.main-column .thread-back {
+  box-sizing: border-box;
+  min-height: var(--page-titlebar-height);
+}
+.main-column > .page-header { padding-block: 0; }
+.main-column .messages-heading,
+.main-column .chat-header,
+.main-column .thread-back { min-height: var(--page-titlebar-height); }
+.main-column .reader-heading {
+  align-items: center;
+  padding-block: 0;
+}
+.main-column .reader-heading h1 { font-size: 1.5rem; }
+.main-column > .discover-search,
+.main-column > .community-search { margin-top: var(--page-content-gap); }
+.main-column > .community-search { margin-bottom: var(--page-content-gap); }
+
+@media (max-width: 760px) {
+  .main-column > .page-header,
+  .main-column .messages-heading,
+  .main-column .reader-heading,
+  .main-column .chat-header,
+  .main-column .thread-back {
+    min-height: var(--page-titlebar-height-mobile);
+    height: var(--page-titlebar-height-mobile);
+    padding-inline: 18px;
+  }
+  .main-column > .page-header:has(> button) { min-height: var(--page-titlebar-height-mobile); }
+  .main-column > .page-header h1,
+  .main-column .messages-heading h1,
+  .main-column .reader-heading h1 { font-size: 1.25rem; }
+  .main-column > .discover-search,
+  .main-column > .community-search { margin: 14px 16px; }
+}
