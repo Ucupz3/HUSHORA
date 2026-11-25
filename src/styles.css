@@ -52,6 +52,11 @@
 :root[data-platform='android'] {
   --lg-blur: 0px;
   --lg-filter: saturate(1);
+  --lg-glass-dispersion: 0;
+  --lg-tab-dispersion: 0;
+  --lg-segment-dispersion: 0;
+  --lg-slider-dispersion: 0;
+  --lg-switch-dispersion: 0;
   --lg-glass: color-mix(in srgb, var(--surface) 94%, transparent);
   --lg-glass-active: color-mix(in srgb, var(--surface-soft) 97%, transparent);
   --lg-surface: color-mix(in srgb, var(--surface-raised) 98%, transparent);
