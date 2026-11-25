@@ -101,7 +101,8 @@ img { display: block; max-width: 100%; }
 .right-rail { width: 292px; padding: 28px 0 30px; }.right-rail-inner { display: grid; align-content: start; gap: 17px; position: sticky; top: 26px; }
 .search-pill { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); background: var(--surface); }
 .search-pill input, .discover-search input, .message-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 1rem; }.search-pill input::placeholder, input::placeholder, textarea::placeholder { color: var(--muted-2); }.search-pill kbd { padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted-2); font-family: inherit; font-size: 0.875rem; line-height: 1.2; white-space: nowrap; }
-.rail-box { padding: 17px 15px 12px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }.rail-trending { padding-bottom: 9px; }
+.rail-box { padding: 17px 15px 12px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+.right-rail .rail-box { border-radius: 0; }.rail-trending { padding-bottom: 9px; }
 .section-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 19px 22px 11px; color: var(--text-strong); font: 700 1.0625rem/1.3 var(--font-display); letter-spacing: -.1px; }
 .rail-box .section-label { padding: 1px 0 12px; font-size: 1.0625rem; }.quiet-link { padding: 4px 0; border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 0.9375rem; font-weight: 700; white-space: nowrap; }.quiet-link:hover { opacity: .75; }
 .trend-row { display: flex; align-items: center; width: 100%; gap: 9px; padding: 10px 0; border: 0; border-top: 1px solid var(--line); text-align: left; background: transparent; cursor: pointer; }.trend-row:hover strong { color: var(--accent); }.trend-rank { color: var(--muted-2); font: 700 0.875rem var(--font-display); }.trend-content { display: grid; gap: 4px; flex: 1; }.trend-content strong { color: var(--text); font: 700 1rem var(--font-display); }.trend-content small { color: var(--muted); font-size: 0.875rem; }.trend-row > svg { color: var(--muted-2); }
@@ -697,8 +698,8 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
   }
 
   .suggest-row {
-    margin-inline: -4px;
-    padding: 10px 4px;
+    margin-inline: -8px;
+    padding: 12px 8px;
   }
 
   .trend-row:hover,
