@@ -42,7 +42,7 @@
 }
 .startup-lift { animation: startup-companion-appear .67s cubic-bezier(.2,.78,.25,1) both; }
 .startup-orbit-reveal { animation: startup-companion-orbit .48s .16s cubic-bezier(.2,.78,.28,1) both; }
-.startup-spark-reveal { transform-origin: 64px 9px; animation: startup-companion-spark .40s .48s cubic-bezier(.2,.85,.4,1) both; }
+.startup-spark-reveal { transform-origin: 64px 9px; animation: startup-companion-spark .72s .48s ease-in-out both; }
 .startup-letter {
   display: block;
   transform-origin: center 82%;
@@ -65,9 +65,9 @@
   100% { transform: rotate(-20deg) scale(1,1) rotate(20deg); }
 }
 @keyframes startup-companion-spark {
-  0% { opacity: 0; transform: rotate(-45deg) scale(.1); filter: drop-shadow(0 0 0 transparent); }
-  65% { opacity: 1; transform: rotate(7deg) scale(1.3); filter: drop-shadow(0 0 3.2px var(--companion-star-glow)); }
-  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 .4px transparent); }
+  0% { opacity: 0; transform: rotate(-18deg) scale(.4); }
+  59% { opacity: 1; transform: rotate(3deg) scale(1.13); }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes startup-letter {
   0% { opacity: 0; transform: translateY(.35em) rotate(-8deg) scale(.9); }

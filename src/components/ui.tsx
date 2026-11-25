@@ -98,7 +98,10 @@ export function BrandMark({ size = 31, mode = 'idle' }: {
                 clipPath={`url(#${frontClip})`} />
             </g>
           </g>
-          <path className="companion-spark" d={orbitCompanion.sparkle} fill="currentColor" />
+          <g className="companion-spark">
+            <path className="companion-spark-halo" d={orbitCompanion.sparkle} />
+            <path d={orbitCompanion.sparkle} fill="currentColor" />
+          </g>
         </g>
       </g>
     </svg>

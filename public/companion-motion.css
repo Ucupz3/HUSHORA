@@ -1,7 +1,9 @@
 /* Orbit Companion — one continuous motion system, shared by splash and app. */
 .companion-motion {
   --companion-orbit-shadow: color-mix(in srgb, var(--companion-deep) 68%, var(--companion-accent));
-  --companion-star-glow: color-mix(in srgb, var(--companion-accent) 80%, #fff);
+  --companion-star-glow: color-mix(in srgb, var(--companion-accent) 72%, #fff);
+  --companion-star-duration: 13s;
+  --companion-star-delay: -1.5s;
   --companion-float-duration: 4.4s;
   --companion-orbit-duration: 4.6s;
   --companion-float-delay: 0s;
@@ -10,16 +12,20 @@
 .companion-motion[data-mode='hero'] {
   --companion-float-duration: 5.2s;
   --companion-orbit-duration: 5.4s;
+  --companion-star-duration: 11s;
 }
 .companion-motion[data-mode='loading'] {
   --companion-float-duration: 1.8s;
   --companion-orbit-duration: 2.1s;
+  --companion-star-duration: 8s;
+  --companion-star-delay: 0s;
 }
 .companion-motion[data-mode='startup'] {
   --companion-float-duration: 3.5s;
   --companion-orbit-duration: 3.6s;
   --companion-float-delay: .67s;
   --companion-orbit-delay: .67s;
+  --companion-star-delay: 1.6s;
 }
 .companion-float, .companion-react, .companion-orbit, .companion-spark {
   transform-box: view-box;
@@ -52,7 +58,14 @@
 .companion-happy { opacity: 0; transition: opacity .15s ease; }
 .companion-spark {
   transform-origin: 64px 9px;
-  animation: companion-star 4.6s ease-in-out infinite;
+  animation: companion-star var(--companion-star-duration) var(--companion-star-delay) ease-in-out infinite;
+}
+/* Keep the blur constant and fade its opacity; animating the filter itself can flash. */
+.companion-spark-halo {
+  fill: var(--companion-star-glow);
+  filter: blur(2.1px);
+  opacity: 0;
+  animation: companion-star-halo var(--companion-star-duration) var(--companion-star-delay) ease-in-out infinite;
 }
 [data-mode='hero'] .companion-face { animation-duration: 8s; }
 [data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
@@ -63,15 +76,15 @@
 }
 [data-mode='loading'] .companion-face { animation-duration: 3.6s; }
 [data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
-[data-mode='loading'] .companion-spark { animation-duration: 1.8s; }
 [data-mode='startup'] .companion-face {
   animation: companion-greet 1.3s ease-in-out both, companion-glance 6.4s 1.3s ease-in-out infinite;
 }
 [data-mode='startup'] .companion-eyes {
   animation: companion-startup-blink .74s .10s ease-in-out both, companion-blink 5.6s .84s ease-in-out infinite;
 }
-[data-mode='startup'] .companion-spark {
-  animation: companion-star 3.5s .84s ease-in-out infinite;
+[data-mode='startup'] .companion-spark-halo {
+  animation: companion-startup-halo .86s .48s ease-in-out both,
+    companion-star-halo var(--companion-star-duration) var(--companion-star-delay) ease-in-out infinite;
 }
 
 /* Pointer response is separate from idle motion, so it never resets the loop. */
@@ -142,26 +155,18 @@
   0%, 20%, 48%, 100% { transform: scaleY(1); }
   35% { transform: scaleY(.10); }
 }
+/* One quiet pulse, followed by a long rest, with no flicker or second peak. */
 @keyframes companion-star {
-  0%, 100% {
-    transform: translate(0,0) scale(.92); opacity: .86;
-    filter: drop-shadow(0 0 .45px color-mix(in srgb, var(--companion-star-glow) 18%, transparent))
-            drop-shadow(0 0 1px transparent);
-  }
-  28% {
-    transform: translate(0,-1.2px) rotate(8deg) scale(1.19); opacity: 1;
-    filter: drop-shadow(0 0 1.9px var(--companion-star-glow))
-            drop-shadow(0 0 4.5px color-mix(in srgb, var(--companion-accent) 68%, transparent));
-  }
-  48% {
-    transform: translate(-.5px,0) rotate(-9deg) scale(.72); opacity: .58;
-    filter: drop-shadow(0 0 .2px transparent) drop-shadow(0 0 .4px transparent);
-  }
-  68% {
-    transform: translate(.3px,-.7px) rotate(6deg) scale(1.06); opacity: 1;
-    filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--companion-star-glow) 70%, transparent))
-            drop-shadow(0 0 2.6px color-mix(in srgb, var(--companion-accent) 35%, transparent));
-  }
+  0%, 30%, 78%, 100% { transform: translate(0,0) rotate(0) scale(1); }
+  51% { transform: translate(0,-.7px) rotate(3deg) scale(1.14); }
+}
+@keyframes companion-star-halo {
+  0%, 30%, 78%, 100% { opacity: 0; }
+  51% { opacity: .48; }
+}
+@keyframes companion-startup-halo {
+  0%, 100% { opacity: 0; }
+  49% { opacity: .42; }
 }
 /* The oval eyes travel as a pair, independently of blinks and facial expressions. */
 @keyframes companion-glance {
