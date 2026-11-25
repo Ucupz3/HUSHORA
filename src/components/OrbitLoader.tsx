@@ -4,9 +4,10 @@ import { orbitCompanion } from '../brand'
 import { afterStartup } from '../startupReady'
 
 const CENTER = 36
-const INTERNAL_ORBIT_DURATION = 650
+const INTERNAL_ORBIT_DURATION = 1150
 const BREAKOUT_DURATION = 480
 const ROTATION_DURATION = 1050
+const GLOW_CYCLE_DURATION = 1450
 const BODY_TRANSFORM = 'translate(6.12 6.12) scale(.83)'
 const toRadians = (angle: number) => angle * Math.PI / 180
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount
@@ -44,6 +45,8 @@ function orbitAt(progress: number, idleProgress = 1) {
     tilt,
     stroke: mix(4.35, 3.9, ease),
     gradient: [mix(internalLightStart[0], start[0], ease), mix(internalLightStart[1], start[1], ease), mix(internalLightEnd[0], end[0], ease), mix(internalLightEnd[1], end[1], ease)],
+    // The highlight follows the actual orbit, including the opening seam.
+    highlight: point(rx, ry, tilt, progress === 0 ? 360 * idleEase : head - sweep * .08 * ease),
     star: 1 - ease,
   }
 }
@@ -59,6 +62,7 @@ export function OrbitLoader({ size }: { size: number }) {
   const back = useRef<SVGRectElement>(null)
   const star = useRef<SVGGElement>(null)
   const initial = orbitAt(calm ? 1 : 0, 0)
+  const hotspot = useRef<SVGRadialGradientElement>(null)
 
   useLayoutEffect(() => {
     const ring = arc.current
@@ -66,7 +70,13 @@ export function OrbitLoader({ size }: { size: number }) {
     const light = gradient.current
     const backHalf = back.current
     const spark = star.current
-    if (!ring || !rotor || !light || !backHalf || !spark) return
+    const glow = hotspot.current
+    if (!ring || !rotor || !light || !backHalf || !spark || !glow) return
+
+    function paintHighlight(position: number[]) {
+      glow!.setAttribute('cx', position[0].toFixed(3))
+      glow!.setAttribute('cy', position[1].toFixed(3))
+    }
 
     function paint(progress: number, idleProgress = 1) {
       const pose = orbitAt(progress, idleProgress)
@@ -74,6 +84,7 @@ export function OrbitLoader({ size }: { size: number }) {
       ring!.setAttribute('stroke-width', String(pose.stroke))
       backHalf!.setAttribute('transform', `rotate(${pose.tilt} 36 36)`)
       ;['x1', 'y1', 'x2', 'y2'].forEach((name, index) => light!.setAttribute(name, String(pose.gradient[index])))
+      paintHighlight(pose.highlight)
       spark!.setAttribute('opacity', String(pose.star))
       spark!.setAttribute('transform', `translate(64.2 8.7) scale(${.25 + .75 * pose.star}) translate(-64.2 -8.7)`)
     }
@@ -88,14 +99,27 @@ export function OrbitLoader({ size }: { size: number }) {
     let frame = 0
     const stopWaiting = afterStartup(() => {
       let start: number | undefined
+      let spinStarted: number | undefined
       const step = (now: number) => {
         start ??= now
         const elapsed = now - start
-        const idle = Math.min(1, elapsed / INTERNAL_ORBIT_DURATION)
-        const progress = Math.max(0, Math.min(1, (elapsed - INTERNAL_ORBIT_DURATION) / BREAKOUT_DURATION))
-        paint(progress, idle)
-        if (progress < 1) frame = requestAnimationFrame(step)
-        else rotor.setAttribute('data-spinning', 'true')
+        if (spinStarted === undefined) {
+          const idle = Math.min(1, elapsed / INTERNAL_ORBIT_DURATION)
+          const progress = Math.max(0, Math.min(1, (elapsed - INTERNAL_ORBIT_DURATION) / BREAKOUT_DURATION))
+          paint(progress, idle)
+          if (progress === 1) {
+            spinStarted = now
+            rotor.setAttribute('data-spinning', 'true')
+          }
+        } else {
+          // The glow travels inside the rotating arc, on a longer, independent clock.
+          // Its world-space motion is still clockwise, with a gently changing speed.
+          const phase = (now - spinStarted) / GLOW_CYCLE_DURATION
+          const head = 360 + (360 / ROTATION_DURATION) * BREAKOUT_DURATION / 2
+          const fraction = .5 + .42 * Math.cos(2 * Math.PI * phase)
+          paintHighlight(point(33.4, 33.4, 0, head - 104 * (1 - fraction)))
+        }
+        frame = requestAnimationFrame(step)
       }
       frame = requestAnimationFrame(step)
     })
@@ -119,8 +143,16 @@ export function OrbitLoader({ size }: { size: number }) {
           x1={initial.gradient[0]} y1={initial.gradient[1]} x2={initial.gradient[2]} y2={initial.gradient[3]}>
           <stop stopColor="var(--companion-orbit-shadow)" />
           <stop offset=".46" stopColor="var(--companion-accent)" />
-          <stop offset="1" stopColor="var(--companion-glint)" />
+          <stop offset="1" stopColor="color-mix(in srgb, var(--companion-accent) 58%, var(--companion-glint))" />
         </linearGradient>
+        {/* A soft light on the exact same path, not a separate moving streak. */}
+        <radialGradient ref={hotspot} id={id + '-hotspot'} gradientUnits="userSpaceOnUse"
+          cx={initial.highlight[0]} cy={initial.highlight[1]} r="12">
+          <stop stopColor="var(--companion-glint)" stopOpacity=".98" />
+          <stop offset=".35" stopColor="var(--companion-glint)" stopOpacity=".66" />
+          <stop offset="1" stopColor="var(--companion-glint)" stopOpacity="0" />
+        </radialGradient>
+        <path ref={arc} id={id + '-orbit-path'} d={initial.d} strokeWidth={initial.stroke} strokeLinecap="round" fill="none" />
         <clipPath id={id + '-back'}>
           <rect ref={back} x="-36" y="-36" width="144" height="72" transform={`rotate(${initial.tilt} 36 36)`} />
         </clipPath>
@@ -143,9 +175,10 @@ export function OrbitLoader({ size }: { size: number }) {
           <path d={orbitCompanion.sparkle} fill="currentColor" />
         </g>
       </g>
-      <g ref={spin} className="orbit-loader-rotor">
-        <path ref={arc} d={initial.d} stroke={`url(#${id}-light)`} strokeWidth={initial.stroke}
-          strokeLinecap="round" mask={`url(#${id}-depth)`} />
+      <g ref={spin} className="orbit-loader-rotor" mask={`url(#${id}-depth)`}>
+        <use href={`#${id}-orbit-path`} stroke={`url(#${id}-hotspot)`} className="orbit-loader-halo" />
+        <use href={`#${id}-orbit-path`} stroke={`url(#${id}-light)`} />
+        <use href={`#${id}-orbit-path`} stroke={`url(#${id}-hotspot)`} />
       </g>
     </svg>
   </span>

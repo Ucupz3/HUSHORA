@@ -12,8 +12,8 @@ import { FeedLoadStage } from './Loading'
 import { afterStartup } from '../startupReady'
 
 // Demo only: allow the orbit breakout and a full turn before the skeleton.
-const DEMO_SPINNER_MS = 2300
-const DEMO_READY_MS = 2600
+const DEMO_SPINNER_MS = 2800
+const DEMO_READY_MS = 3050
 
 export default function HomePage({ model }: { model: Model }) {
   const t = useT()
