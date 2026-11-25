@@ -1,7 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { motion } from 'motion/react'
-import type { PanInfo } from 'motion/react'
 import { useT } from '../language'
 
 type Tab = string | { value: string; label: ReactNode }
@@ -21,35 +19,10 @@ export function AppTabs({ label, tabs, value, onChange, className, children }: A
   const choices = tabs.map(tab => typeof tab === 'string' ? { value: tab, label: t(tab) } : tab)
   const selected = Math.max(0, choices.findIndex(tab => tab.value === value))
   const panelId = id + '-panel'
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches)
-  const [dragTargetX, setDragTargetX] = useState<number | null>(null)
-  const pendingTab = useRef<number | null>(null)
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 760px)')
-    const update = () => setIsMobile(media.matches)
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
 
   function selectIndex(next: number) {
     if (next === selected) return
     onChange(choices[next].value)
-  }
-
-  function handleDragEnd(info: PanInfo) {
-    const swipeDistance = info.offset.x
-    const direction = swipeDistance < 0 ? 1 : -1
-    const next = selected + direction
-    const passedThreshold = Math.abs(swipeDistance) > 58 || Math.abs(info.velocity.x) > 520
-    if (!passedThreshold || next < 0 || next >= choices.length) {
-      setDragTargetX(0)
-      return
-    }
-
-    pendingTab.current = next
-    setDragTargetX(direction > 0 ? -Math.max(window.innerWidth, 360) : Math.max(window.innerWidth, 360))
   }
 
   function handleKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -80,22 +53,10 @@ export function AppTabs({ label, tabs, value, onChange, className, children }: A
         </button>)}
       </div>
     </div>}
-    <motion.div role={choices.length ? 'tabpanel' : undefined} id={panelId}
+    <div role={choices.length ? 'tabpanel' : undefined} id={panelId}
       aria-labelledby={choices.length ? id + '-tab-' + selected : undefined}
-      key={value} className="app-tab-panel" drag={isMobile ? 'x' : false}
-      dragMomentum={false} dragElastic={.16} animate={{ x: dragTargetX ?? 0 }}
-      onDragEnd={(_, info) => handleDragEnd(info)}
-      onAnimationComplete={() => {
-        if (pendingTab.current !== null) {
-          const next = pendingTab.current
-          pendingTab.current = null
-          setDragTargetX(null)
-          onChange(choices[next].value)
-        } else if (dragTargetX === 0) setDragTargetX(null)
-      }}
-      initial={false}
-      transition={{ type: 'spring', stiffness: 360, damping: 34 }}>
+      key={value} className="app-tab-panel">
       {children}
-    </motion.div>
+    </div>
   </>
 }

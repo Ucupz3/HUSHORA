@@ -158,10 +158,24 @@ export const featuredDemoPosts: Post[] = stories.map(story => {
   }
 })
 
-export function addFeaturedDemoPosts(posts: Post[]): Post[] {
-  const savedIds = new Set(posts.map(post => post.id))
-  const additions = featuredDemoPosts.filter(post => !savedIds.has(post.id))
-  const firstSeed = posts.findIndex(post => /^p-\d+$/.test(post.id))
-  const insertAt = firstSeed === -1 ? posts.length : firstSeed
-  return [...posts.slice(0, insertAt), ...additions, ...posts.slice(insertAt)]
+export function addFeaturedDemoPosts(posts: Post[], seedPosts: Post[], currentUserId: string): Post[] {
+  const canonicalPosts = [...featuredDemoPosts, ...seedPosts]
+  const canonicalIds = new Set(canonicalPosts.map(post => post.id))
+  const savedById = new Map(posts.map(post => [post.id, post]))
+  const stableStories = canonicalPosts.map(post => {
+    const saved = savedById.get(post.id)
+    if (!saved) return post
+    return {
+      ...post,
+      liked: saved.liked,
+      bookmarked: saved.bookmarked,
+      reposted: saved.reposted,
+      likes: saved.likes,
+      reposts: saved.reposts,
+      replies: saved.replies,
+      replyCount: saved.replyCount,
+    }
+  })
+  const localStories = posts.filter(post => !canonicalIds.has(post.id) && post.userId === currentUserId)
+  return [...stableStories, ...localStories]
 }

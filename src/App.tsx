@@ -120,7 +120,8 @@ function AppFrame() {
   const [posts, setPosts] = useState<Post[]>(() => {
     const saved = addDemoThread(readStore('posts', seedPosts))
     // Merge the shared sample stories even for older device-local feeds.
-    return addFeaturedDemoPosts(saved)
+    // Keep the shared mock feed canonical across browsers; only user-created posts remain local.
+    return addFeaturedDemoPosts(saved, seedPosts, currentUserId)
   })
   const [followedIds, setFollowedIds] = useState<string[]>(() => readStore('following', ['u-1', 'u-2', 'u-3', 'u-5', 'u-9', 'u-12']))
   const [mutedIds, setMutedIds] = useState<string[]>(() => readStore('muted', []))
