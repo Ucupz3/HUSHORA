@@ -16,13 +16,6 @@
   --companion-orbit-duration: 5.4s;
   --companion-star-halo-strength: .46;
 }
-.companion-motion[data-mode='loading'] {
-  --companion-float-duration: 1.8s;
-  --companion-orbit-duration: 2.1s;
-  --companion-star-duration: 3.6s;
-  --companion-star-halo-duration: 3.6s;
-  --companion-star-halo-strength: .28;
-}
 .companion-motion[data-mode='startup'] {
   --companion-float-duration: 3.5s;
   --companion-orbit-duration: 3.6s;
@@ -58,16 +51,6 @@
   transition: opacity .15s ease;
 }
 .companion-happy { opacity: 0; transition: opacity .15s ease; }
-.companion-spinner-outer, .companion-spinner-emerge {
-  transform-box: view-box;
-  transform-origin: 36px 36px;
-}
-.companion-spinner-outer {
-  animation: companion-spinner-rotate 1.2s linear infinite;
-}
-.companion-spinner-emerge {
-  animation: companion-spinner-enter 1.35s cubic-bezier(.22,.72,.22,1) both;
-}
 .companion-spark {
   transform-origin: 64px 9px;
   animation: companion-star var(--companion-star-duration) var(--companion-star-delay) linear infinite;
@@ -82,18 +65,6 @@
 [data-mode='hero'] .companion-face { animation-duration: 8s; }
 [data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
 [data-mode='hero'] .companion-happy { animation: companion-hero-smile 8s ease-in-out infinite; }
-[data-mode='loading'] .companion-float {
-  animation-name: companion-loading-hop;
-  animation-timing-function: cubic-bezier(.42,0,.58,1);
-}
-[data-mode='loading'] .companion-orbit {
-  animation: companion-precess var(--companion-orbit-duration) linear infinite,
-    companion-spinner-break 1.05s cubic-bezier(.4,0,.2,1) forwards;
-}
-[data-mode='loading'] .companion-face { animation-duration: 3.6s; }
-[data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
-[data-mode='loading'] .companion-spark { animation-name: companion-loading-star; }
-[data-mode='loading'] .companion-spark-halo { animation-name: companion-loading-star-halo; }
 [data-mode='startup'] .companion-face {
   animation: companion-greet 1.3s ease-in-out both, companion-glance 6.4s 1.3s ease-in-out infinite;
 }
@@ -145,12 +116,6 @@
   91.667% { transform: translateY(2.099px) rotate(2.211deg) scale(0.988,1.014); }
   100% { transform: translateY(0px) rotate(0deg) scale(1,1); }
 }
-@keyframes companion-loading-hop {
-  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
-  25% { transform: translateY(-8px) rotate(-7deg) scale(.97,1.04); }
-  51% { transform: translateY(-3px) rotate(5deg) scale(1.015,1); }
-  76% { transform: translateY(2px) rotate(2deg) scale(1.045,.93); }
-}
 /* The two depth layers use the same annulus and clock. Scale along the
    tilted ring's own plane, so the silhouette stays elliptical as it precesses. */
 @keyframes companion-precess {
@@ -187,30 +152,6 @@
   0%, 58%, 100% { opacity: 0; }
   29% { opacity: var(--companion-star-halo-strength); }
 }
-@keyframes companion-spinner-enter {
-  0% { transform: scale(.64); opacity: 0; }
-  22% { opacity: .82; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes companion-spinner-rotate {
-  to { transform: rotate(360deg); }
-}
-@keyframes companion-spinner-break {
-  0%, 12% { opacity: 1; }
-  64%, 100% { opacity: 0; }
-}
-/* A loading hop is faster, so reveal the star on alternate hops to avoid flicker. */
-@keyframes companion-loading-star {
-  0%, 100% { transform: translate(0,0) rotate(0) scale(.9); opacity: .9; }
-  14.5% { transform: translateY(-1px) rotate(5deg) scale(1.13); opacity: 1; }
-  32% { transform: rotate(-3deg) scale(.75); opacity: .75; }
-  47%, 69% { transform: rotate(-12deg) scale(.15); opacity: 0; }
-  88% { transform: rotate(0) scale(.65); opacity: .65; }
-}
-@keyframes companion-loading-star-halo {
-  0%, 29%, 100% { opacity: 0; }
-  14.5% { opacity: var(--companion-star-halo-strength); }
-}
 @keyframes companion-startup-halo {
   0%, 100% { opacity: 0; }
   49% { opacity: .42; }
@@ -239,15 +180,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   .companion-motion * { animation: none !important; transition: none !important; }
-  .companion-motion[data-mode='loading'] .companion-orbit { opacity: 0; }
-  .companion-motion[data-mode='loading'] .companion-spinner-emerge { opacity: 1; transform: none; }
   .companion-motion .companion-react, .companion-motion .companion-look { transform: none !important; }
 }
 :root[data-reduce-motion='true'] .companion-motion *,
 .companion-motion[data-calm='true'] * { animation: none !important; transition: none !important; }
-:root[data-reduce-motion='true'] .companion-motion[data-mode='loading'] .companion-orbit,
-.companion-motion[data-calm='true'][data-mode='loading'] .companion-orbit { opacity: 0; }
-:root[data-reduce-motion='true'] .companion-motion[data-mode='loading'] .companion-spinner-emerge,
-.companion-motion[data-calm='true'][data-mode='loading'] .companion-spinner-emerge { opacity: 1; transform: none; }
 :root[data-reduce-motion='true'] .companion-motion :is(.companion-react,.companion-look),
 .companion-motion[data-calm='true'] :is(.companion-react,.companion-look) { transform: none !important; }
+
+/* The same path completes its breakout before its continuous rotation begins. */
+.orbit-loader-rotor {
+  transform-box: view-box;
+  transform-origin: 36px 36px;
+}
+.orbit-loader-rotor[data-spinning='true'] {
+  animation: orbit-loader-turn 1050ms linear infinite;
+}
+@keyframes orbit-loader-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.orbit-loader .companion-face { animation-duration: 6s; }

@@ -10,6 +10,10 @@ import { ReaderButton } from './ReaderControls'
 import { Avatar, EmptyState } from './ui'
 import { FeedLoadStage } from './Loading'
 
+// Demo only: allow the orbit breakout and a full turn before the skeleton.
+const DEMO_SPINNER_MS = 1650
+const DEMO_READY_MS = 1950
+
 export default function HomePage({ model }: { model: Model }) {
   const t = useT()
   const [limit, setLimit] = useState(12)
@@ -18,8 +22,8 @@ export default function HomePage({ model }: { model: Model }) {
   const skeletonTimer = useRef<number | undefined>(undefined)
   const feedTimer = useRef<number | undefined>(undefined)
   useEffect(() => {
-    skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), 650)
-    feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), 1300)
+    skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), DEMO_SPINNER_MS)
+    feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), DEMO_READY_MS)
     return () => { window.clearTimeout(skeletonTimer.current); window.clearTimeout(feedTimer.current) }
   }, [])
   let visible = model.posts.filter((post: Post) => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId))
@@ -28,11 +32,11 @@ export default function HomePage({ model }: { model: Model }) {
   const loadMore = () => {
     if (morePhase !== 'idle') return
     setMorePhase('spinner')
-    skeletonTimer.current = window.setTimeout(() => setMorePhase('skeleton'), 650)
+    skeletonTimer.current = window.setTimeout(() => setMorePhase('skeleton'), DEMO_SPINNER_MS)
     feedTimer.current = window.setTimeout(() => {
       setLimit(current => current + 12)
       setMorePhase('idle')
-    }, 1300)
+    }, DEMO_READY_MS)
   }
   return <>
     <header className="reader-heading"><h1>{t('Beranda')}</h1></header>
