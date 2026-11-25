@@ -538,3 +538,44 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
   .community-create-v1 .community-field :is(input, textarea) { font-size: 1rem; }
   .community-create-v1 .community-field textarea { resize: none; }
 }
+
+/* Compact visual choices for community appearance, inspired by preset theme pickers. */
+.community-appearance-picker { display: grid; gap: 1rem; }
+.community-picker-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.community-picker-group > legend { margin-bottom: .55rem; color: var(--text-strong); font-size: .88rem; font-weight: 700; }
+.community-picker-icon-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .45rem; }
+.community-picker-icon, .community-picker-color, .community-picker-cover {
+  position: relative; display: flex; min-width: 0; align-items: center; gap: .5rem;
+  padding: .48rem .6rem; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--text); background: var(--surface); cursor: pointer; transition: border-color .16s ease, background .16s ease;
+}
+.community-picker-icon { min-height: 42px; justify-content: flex-start; }
+.community-picker-icon > span { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; color: var(--muted); }
+.community-picker-icon > small, .community-picker-color > small, .community-picker-cover > small {
+  min-width: 0; overflow: hidden; color: inherit; font-size: .75rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap;
+}
+.community-picker-icon:has(:checked), .community-picker-color:has(:checked), .community-picker-cover:has(:checked) {
+  border-color: var(--accent); color: var(--text-strong); background: var(--accent-soft);
+}
+.community-picker-icon:has(:checked) > span { color: var(--accent); }
+.community-picker-color-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .45rem; }
+.community-picker-color { min-height: 42px; }
+.community-picker-swatch { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; border-radius: 50%; color: white; }
+.community-picker-cover-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .5rem; }
+.community-picker-cover { display: grid; justify-items: stretch; gap: .38rem; padding: .35rem; border-radius: 12px; }
+.community-picker-cover > span:first-of-type { display: flex; position: relative; width: 100%; height: 46px; min-height: 46px; align-items: flex-end; justify-content: flex-start; overflow: hidden; padding: .3rem; border-radius: 8px; }
+.community-picker-cover .cover-symbol { width: 25px; height: 25px; border-radius: 8px; }
+.community-picker-cover .cover-symbol svg { width: 14px; height: 14px; }
+.community-picker-cover > small { padding: 0 .2rem .1rem; text-align: center; }
+.community-picker-cover:has(:checked) { box-shadow: inset 0 0 0 1px var(--accent); }
+.community-picker-icon:has(:focus-visible), .community-picker-color:has(:focus-visible), .community-picker-cover:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .community-appearance-picker { gap: .85rem; }
+  .community-picker-icon-grid { gap: .35rem; }
+  .community-picker-icon { min-height: 40px; gap: .3rem; padding: .4rem .45rem; }
+  .community-picker-icon > span { flex-basis: 21px; width: 21px; height: 21px; }
+  .community-picker-icon > small, .community-picker-color > small, .community-picker-cover > small { font-size: .7rem; }
+  .community-picker-color-grid { gap: .35rem; }
+  .community-picker-color { gap: .35rem; padding-inline: .45rem; }
+  .community-picker-cover-grid { gap: .35rem; }
+}
