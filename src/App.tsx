@@ -663,7 +663,7 @@ function CommunitiesPage({ model }: { model: Model }) {
       value: 'Diikuti', label: <>{t('Diikuti')} <span className="following-count">{model.joinedIds.length}</span></>,
     }]} value={tab} onChange={setTab}>
     <PageContentLoading kind="communities">{list.length ? <div className="community-grid">{list.map((community: Community) => <CommunityCard key={community.id} community={community} model={model} />)}</div> : <EmptyState Icon={UsersRound} title={tab === 'Diikuti' ? t('Belum ada komunitas diikuti') : t('Tidak ada komunitas ditemukan')} copy={tab === 'Diikuti' ? t('Gabung ke ruang yang terasa cocok denganmu.') : t('Coba kata kunci lain.')} />}
-    </AppTabs>
+    </PageContentLoading></AppTabs>
     {model.createCommunityOpen && <CreateCommunityV1 onClose={() => model.setCreateCommunityOpen(false)} onCreate={model.createCommunity} />}
   </>
 }
@@ -718,6 +718,7 @@ function CommunityPage({ model }: { model: Model }) {
     <div className="community-detail-stats"><span><strong>{formatCount(community.members)}</strong> {t('anggota')}</span><span><strong>{community.postsToday}</strong> {t('cerita hari ini')}</span><span>{t('Topik')} <strong>#{community.topic}</strong></span></div>
     <div className="quick-composer"><Avatar user={model.currentUser} /><button className="quick-composer-placeholder" onClick={() => { model.setComposeTopic(community.topic); model.openComposer('', community.id) }}>{t('Bagikan sesuatu ke ruang ini')}</button><button className="quick-compose-icon" onClick={() => { model.setComposeTopic(community.topic); model.openComposer('', community.id) }} aria-label={t('Tulis cerita')}><PenLine size={18} /></button></div>
     <PageContentLoading kind="communities"><SectionLabel>{t('Obrolan terbaru')}</SectionLabel>{posts.length ? <div className="post-list">{posts.slice(0, 20).map((post: Post) => <PostCard key={post.id} post={post} usersById={model.usersById} followedIds={model.followedIds} onFollowAuthor={model.toggleFollow} onLike={model.toggleLike} onBookmark={model.toggleBookmark} onRepost={model.toggleRepost} onOpen={model.goToPost} onReply={model.goToPost} onVote={model.votePoll} onHide={model.hidePost} onEdit={model.editPost} onDelete={model.deletePost} onMuteAuthor={model.muteAuthor} onBlockAuthor={model.blockAuthor} onQuote={model.quotePost} onShare={model.setSharedStoryId} onToast={model.setToast} />)}</div> : <EmptyState Icon={MessageCircle} title={t('Jadi yang pertama bercerita')} copy={t('Ruang ini masih tenang. Mulai obrolan kecil hari ini.')} />}
+    </PageContentLoading>
   </>
 }
 
@@ -763,7 +764,7 @@ function SavedPage({ model }: { model: Model }) {
         <span className="following-count">{(model.savedCollections[collection] || []).length}</span></>,
     }))} value={model.selectedCollection} onChange={model.setSelectedCollection}>
     <PageContentLoading kind="saved">{posts.length ? <div className="post-list">{posts.map((post: Post) => <div key={post.id}><PostCard post={post} usersById={model.usersById} followedIds={model.followedIds} onFollowAuthor={model.toggleFollow} onLike={model.toggleLike} onBookmark={model.toggleBookmark} onRepost={model.toggleRepost} onOpen={model.goToPost} onReply={model.goToPost} onVote={model.votePoll} onHide={model.hidePost} onEdit={model.editPost} onDelete={model.deletePost} onMuteAuthor={model.muteAuthor} onBlockAuthor={model.blockAuthor} onQuote={model.quotePost} onShare={model.setSharedStoryId} onToast={model.setToast} /><div className="save-to-collection"><span>{t('Tambah ke koleksi')}</span>{model.collections.filter((name: string) => name !== model.selectedCollection).map((name: string) => <button key={name} onClick={() => model.addToCollection(post.id, name)}><BookmarkPlus size={14} />{t(name)}</button>)}</div></div>)}</div> : <EmptyState Icon={Bookmark} title={t('Belum ada yang disimpan')} copy={t('Tekan ikon simpan di cerita mana pun. Cerita itu akan menunggumu di sini.')} />}
-    </AppTabs>
+    </PageContentLoading></AppTabs>
   </>
 }
 
@@ -790,7 +791,7 @@ function ProfilePage({ model }: { model: Model }) {
     <AppTabs label={t('Konten profil')} tabs={['Postingan', 'Balasan', 'Media', 'Suka']}
       value={model.profileTab} onChange={model.setProfileTab}>
     <PageContentLoading kind="profile">{model.profileTab === 'Suka' && !filtered.length ? <EmptyState Icon={Heart} title={t('Belum ada cerita yang disukai')} copy={t('Cerita yang kamu suka akan muncul di sini.')} /> : filtered.length ? <div className="post-list">{filtered.map((post: Post) => <PostCard key={post.id} post={post} usersById={model.usersById} followedIds={model.followedIds} onFollowAuthor={model.toggleFollow} onLike={model.toggleLike} onBookmark={model.toggleBookmark} onRepost={model.toggleRepost} onOpen={model.goToPost} onReply={model.goToPost} onVote={model.votePoll} onHide={model.hidePost} onEdit={model.editPost} onDelete={model.deletePost} onMuteAuthor={model.muteAuthor} onBlockAuthor={model.blockAuthor} onQuote={model.quotePost} onShare={model.setSharedStoryId} onToast={model.setToast} />)}</div> : <EmptyState Icon={isMine ? PenLine : MessageCircle} title={isMine ? t('Belum ada cerita di bagian ini') : t('Belum ada cerita')} copy={isMine ? t('Bagikan satu hal kecil yang sedang kamu pikirkan.') : t('Saat ada cerita baru, kamu akan menemukannya di sini.')} action={isMine ? <button className="button button-primary button-small" onClick={() => model.openComposer()}>{t('Tulis cerita')}</button> : undefined} />}
-    </AppTabs>
+    </PageContentLoading></AppTabs>
   </>
 }
 
@@ -892,6 +893,7 @@ function DraftsPage({ model }: { model: Model }) {
   const timeLabel = useTimeLabel()
   return <><PageHeader title={t('Draft')} action={<button className="button button-primary button-small" onClick={() => model.openComposer()}><Plus size={15} />{t('Tulis')}</button>} /><p className="page-intro">{t('Cerita yang belum siap dibagikan. Draft hanya tersimpan di perangkat ini.')}</p><PageContentLoading kind="drafts">
     {model.drafts.length ? <div className="draft-list">{model.drafts.map((draft: Draft) => <article className="draft-card" key={draft.id}><div><span className="draft-time"><Clock3 size={13} />{timeLabel(draft.createdAt)}</span><p>{draft.content || getTrack(draft.musicId)?.title}</p></div><div className="draft-actions"><button className="button button-outline button-small" onClick={() => { model.openComposer(draft.content); model.setComposeTrackId(draft.musicId || ''); model.removeDraft(draft.id) }}><PenLine size={14} />{t('Lanjutkan')}</button><button className="icon-button quiet" aria-label={t('Hapus draft')} onClick={() => model.removeDraft(draft.id)}><Trash2 size={16} /></button></div></article>)}</div> : <EmptyState Icon={FileText} title={t('Belum ada draft')} copy={t('Simpan cerita yang belum siap dibagikan. Kamu bisa melanjutkannya kapan saja.')} />}
+    </PageContentLoading>
   </>
 }
 
