@@ -52,6 +52,11 @@
 :root[data-platform='android'] {
   --lg-blur: 0px;
   --lg-filter: saturate(1);
+  --lg-glass-bend: 0;
+  --lg-tab-bend: 0;
+  --lg-segment-bend: 0;
+  --lg-slider-bend: 0;
+  --lg-switch-bend: 0;
   --lg-glass-dispersion: 0;
   --lg-tab-dispersion: 0;
   --lg-segment-dispersion: 0;
