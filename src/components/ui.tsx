@@ -1,5 +1,5 @@
 import { useT } from '../language'
-import { useContext, useState } from 'react'
+import { useContext } from 'react'
 import { motion, MotionConfigContext } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -7,10 +7,9 @@ import { MessageCircle, UserRound } from 'lucide-react'
 import type { User } from '../types'
 
 export function Avatar({ user, size = 'md', className = '' }: { user: User; size?: 'xs' | 'sm' | 'md' | 'lg'; className?: string }) {
-  const [failed, setFailed] = useState(false)
   return (
-    <span className={'avatar avatar-' + size + ' ' + className + (failed ? ' avatar-placeholder' : '')} aria-label={user.name}>
-      {!failed ? <img src={user.avatar} alt="" loading="lazy" onError={() => setFailed(true)} /> : <UserRound className="avatar-placeholder-icon" aria-hidden="true" />}
+    <span className={'avatar avatar-' + size + ' avatar-placeholder ' + className} aria-label={user.name}>
+      <UserRound className="avatar-placeholder-icon" aria-hidden="true" />
     </span>
   )
 }
