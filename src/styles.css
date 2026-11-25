@@ -76,6 +76,7 @@ img { display: block; max-width: 100%; }
 .nav-link:hover { color: var(--text-strong); background: var(--surface-soft); }
 .nav-link-active { color: var(--text-strong); background: var(--surface); box-shadow: 0 3px 14px rgba(36,33,29,.045); font-weight: 700; }
 .nav-link-active::before { content: ''; position: absolute; left: -4px; width: 3px; height: 20px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.app-frame-messages .nav-link-active::before { display: none; }
 .nav-badge { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 8px; margin-left: auto; color: var(--bg); background: var(--accent); font: 700 0.875rem/1 'DM Sans Variable', sans-serif; font-style: normal; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; padding: 0 17px; border: 1px solid transparent; border-radius: 13px; cursor: pointer; font-size: 1.0625rem; font-weight: 700; transition: transform .16s ease, background .16s ease, border-color .16s ease; white-space: nowrap; }
 .button:active { transform: scale(.98); }

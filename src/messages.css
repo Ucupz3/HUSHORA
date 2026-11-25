@@ -32,7 +32,7 @@
 .conversation-menu { position: absolute; z-index: 2; top: 50%; right: .55rem; margin: 0; transform: translateY(-50%); }
 .conversation-menu > .lg-button[data-icon='only'] { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; background: var(--surface-soft); visibility: hidden; opacity: 0; pointer-events: none; }
 .conversation-pin { flex: none; color: var(--muted); }
-.conversation-row[aria-current='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.conversation-row[aria-current='true'] { color: var(--text-strong); background: var(--surface-soft); box-shadow: none; }
 .chat-panel {
   min-height: 0;
   max-height: none;
