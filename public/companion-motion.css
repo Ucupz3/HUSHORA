@@ -2,8 +2,9 @@
 .companion-motion {
   --companion-orbit-shadow: color-mix(in srgb, var(--companion-deep) 68%, var(--companion-accent));
   --companion-star-glow: color-mix(in srgb, var(--companion-accent) 72%, #fff);
-  --companion-star-duration: 13s;
-  --companion-star-delay: -1.5s;
+  --companion-star-duration: var(--companion-float-duration);
+  --companion-star-delay: var(--companion-float-delay);
+  --companion-star-halo-duration: var(--companion-star-duration);
   --companion-float-duration: 4.4s;
   --companion-orbit-duration: 4.6s;
   --companion-float-delay: 0s;
@@ -12,20 +13,17 @@
 .companion-motion[data-mode='hero'] {
   --companion-float-duration: 5.2s;
   --companion-orbit-duration: 5.4s;
-  --companion-star-duration: 11s;
 }
 .companion-motion[data-mode='loading'] {
   --companion-float-duration: 1.8s;
   --companion-orbit-duration: 2.1s;
-  --companion-star-duration: 8s;
-  --companion-star-delay: 0s;
+  --companion-star-halo-duration: 3.6s;
 }
 .companion-motion[data-mode='startup'] {
   --companion-float-duration: 3.5s;
   --companion-orbit-duration: 3.6s;
   --companion-float-delay: .67s;
   --companion-orbit-delay: .67s;
-  --companion-star-delay: 1.6s;
 }
 .companion-float, .companion-react, .companion-orbit, .companion-spark {
   transform-box: view-box;
@@ -65,7 +63,7 @@
   fill: var(--companion-star-glow);
   filter: blur(2.1px);
   opacity: 0;
-  animation: companion-star-halo var(--companion-star-duration) var(--companion-star-delay) ease-in-out infinite;
+  animation: companion-star-halo var(--companion-star-halo-duration) var(--companion-star-delay) ease-in-out infinite;
 }
 [data-mode='hero'] .companion-face { animation-duration: 8s; }
 [data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
@@ -76,6 +74,7 @@
 }
 [data-mode='loading'] .companion-face { animation-duration: 3.6s; }
 [data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
+[data-mode='loading'] .companion-spark-halo { animation-name: companion-loading-star-halo; }
 [data-mode='startup'] .companion-face {
   animation: companion-greet 1.3s ease-in-out both, companion-glance 6.4s 1.3s ease-in-out infinite;
 }
@@ -84,7 +83,7 @@
 }
 [data-mode='startup'] .companion-spark-halo {
   animation: companion-startup-halo .86s .48s ease-in-out both,
-    companion-star-halo var(--companion-star-duration) var(--companion-star-delay) ease-in-out infinite;
+    companion-star-halo var(--companion-star-halo-duration) calc(var(--companion-float-delay) + var(--companion-float-duration)) ease-in-out infinite;
 }
 
 /* Pointer response is separate from idle motion, so it never resets the loop. */
@@ -155,14 +154,22 @@
   0%, 20%, 48%, 100% { transform: scaleY(1); }
   35% { transform: scaleY(.10); }
 }
-/* One quiet pulse, followed by a long rest, with no flicker or second peak. */
+/* The star breathes with the character: expand at the crest, fold at the trough.
+   One soft halo per rise is enough; the shrinking star stays crisp. */
 @keyframes companion-star {
-  0%, 30%, 78%, 100% { transform: translate(0,0) rotate(0) scale(1); }
-  51% { transform: translate(0,-.7px) rotate(3deg) scale(1.14); }
+  0%, 100% { transform: translate(0,0) rotate(0) scale(1); }
+  29% { transform: translate(0,-1.1px) rotate(5deg) scale(1.19); }
+  53% { transform: translate(-.2px,0) rotate(0) scale(.98); }
+  79% { transform: translate(.3px,.7px) rotate(-5deg) scale(.76); }
 }
 @keyframes companion-star-halo {
-  0%, 30%, 78%, 100% { opacity: 0; }
-  51% { opacity: .48; }
+  0%, 58%, 100% { opacity: 0; }
+  29% { opacity: .46; }
+}
+/* Loading bobs faster; let the star resize on every hop and glow on alternate hops. */
+@keyframes companion-loading-star-halo {
+  0%, 29%, 100% { opacity: 0; }
+  14.5% { opacity: .38; }
 }
 @keyframes companion-startup-halo {
   0%, 100% { opacity: 0; }
