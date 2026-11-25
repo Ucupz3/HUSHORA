@@ -692,7 +692,13 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
   .trend-row,
   .suggest-row,
   .rail-community {
+    border-radius: 8px;
     transition: background .16s ease;
+  }
+
+  .suggest-row {
+    margin-inline: -4px;
+    padding: 10px 4px;
   }
 
   .trend-row:hover,
