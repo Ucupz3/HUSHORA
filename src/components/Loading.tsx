@@ -3,8 +3,7 @@ import { BrandMark } from './ui'
 
 export function BrandSpinner({ label }: { label: string }) {
   return <span className="brand-spinner" role="status" aria-label={label}>
-    <span className="spinner-orbit" aria-hidden="true" />
-    <BrandMark size={17} />
+    <BrandMark size={30} mode="loading" />
   </span>
 }
 

@@ -7,6 +7,7 @@ import './interactions.css'
 import './landing.css'
 import './messages.css'
 import './loading-music.css'
+import './brand.css'
 import { primaryColors } from './appearance'
 
 const startup = document.getElementById('startup')
@@ -19,6 +20,7 @@ try {
     const paletteId = JSON.parse(localStorage.getItem('unsaid:primary-color') ?? '"terracotta"')
     const palette = primaryColors.find(color => color.id === paletteId) ?? primaryColors[0]
     startup.style.setProperty('--startup-accent', dark ? palette.dark : palette.solid)
+    startup.style.setProperty('--startup-deep', palette.solid)
   }
 } catch { /* Defaults apply if storage is unavailable. */ }
 

@@ -62,7 +62,7 @@ export function WelcomePage({ calm }: { calm: boolean }) {
       <motion.div className="welcome-art" aria-hidden="true" style={calm ? undefined : { y: artY, rotate: artRotate }}>
         <HeroOrbit />
         <div className="art-mark">
-          <BrandMark size={42} />
+          <BrandMark size={184} mode="hero" />
         </div>
         <div className="art-note note-one">
           “{t('Ada yang pernah merasa begini juga?')}”
@@ -82,7 +82,7 @@ export function WelcomePage({ calm }: { calm: boolean }) {
     <section className="landing-close" aria-labelledby="landing-close-title">
       <motion.div className="landing-close-art" aria-hidden="true" {...reveal(calm)}>
         <ClosingFlow />
-        <span className="landing-close-mark"><BrandMark size={34} /></span>
+        <span className="landing-close-mark"><BrandMark size={56} mode="hero" /></span>
       </motion.div>
       <motion.div className="landing-close-copy" {...reveal(calm, .10)}>
         <h2 id="landing-close-title">{t('Apa yang sedang kamu pikirkan?')}</h2>

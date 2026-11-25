@@ -10,6 +10,7 @@ import { SwipeDismissGrip } from './components/SwipeDismissGrip'
 import { ThreadReplies } from './components/ThreadReplies'
 import { Menu as GlisseMenu, SegmentedControl } from 'glisse'
 import { primaryColors } from './appearance'
+import { orbitIconSvg } from './brand'
 import { LanguageContext, useT, useTimeLabel } from './language'
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
@@ -197,18 +198,9 @@ function AppFrame() {
     const iconLink = document.querySelector<HTMLLinkElement>('link[rel~="icon"]')
     if (!iconLink) return
     const updateFavicon = () => {
-      const active = document.visibilityState === 'visible'
-      const monochrome = '#f8f7f5'
-      const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary-on-dark').trim() || '#ef9b86'
-      const glyph = active ? primary : monochrome
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-        <rect width="64" height="64" rx="20" fill="#22201e"/>
-        <g transform="translate(11 11) scale(1.75)" fill="${glyph}">
-          <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" fill="none" stroke="${glyph}" stroke-width="1.75" stroke-linejoin="round"/>
-          <circle cx="9.5" cy="12" r="1.2"/>
-          <circle cx="14.5" cy="12" r="1.2"/>
-        </g>
-      </svg>`
+      const active = document.visibilityState === 'visible' && document.hasFocus()
+      const palette = primaryColors.find(color => color.id === primaryColor) ?? primaryColors[0]
+      const svg = orbitIconSvg({ accent: palette.dark, deep: palette.solid, monochrome: !active })
       iconLink.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
     }
     updateFavicon()

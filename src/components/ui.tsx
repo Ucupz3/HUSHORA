@@ -1,9 +1,9 @@
 import { useT } from '../language'
-import { useContext } from 'react'
+import { useContext, useId } from 'react'
 import { motion, MotionConfigContext } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { orbitCompanion } from '../brand'
 import type { User } from '../types'
 
 export function Avatar({ user, size = 'md', className = '' }: { user: User; size?: 'xs' | 'sm' | 'md' | 'lg'; className?: string }) {
@@ -17,27 +17,66 @@ export function Avatar({ user, size = 'md', className = '' }: { user: User; size
   )
 }
 
-export function BrandMark({ size = 22 }: { size?: number }) {
+export function BrandMark({ size = 31, mode = 'idle' }: {
+  size?: number
+  mode?: 'idle' | 'hero' | 'loading'
+}) {
   const calm = useContext(MotionConfigContext).reducedMotion === 'always'
-  const glance = size * .09
-  return <motion.span className="brand-glyph" style={{ width: size, height: size }} aria-hidden="true"
-    initial={calm ? false : { rotate: 0, y: 0 }}
-    animate={{ rotate: calm ? 0 : [0, -8, 4, 0], y: calm ? 0 : [0, -1.5, 0, 0] }}
-    transition={{ duration: calm ? 0 : 3.4, repeat: calm ? 0 : Infinity, repeatDelay: 1.1, ease: 'easeInOut' }}>
-    <MessageCircle size={size} strokeWidth={1.75} />
-    <motion.span className="brand-eyes" initial={calm ? false : { x: 0, y: 0, scaleY: 1 }}
-      animate={{
-        x: calm ? 0 : [0, -glance, -glance, glance, glance, 0],
-        y: calm ? 0 : [0, 0, -glance * .55, -glance * .55, 0, 0],
-        scaleY: calm ? 1 : [1, 1, 1, 1, .26, 1],
-      }}
-      transition={{
-        duration: calm ? 0 : 3.4, times: [0, .18, .37, .6, .82, 1],
-        repeat: calm ? 0 : Infinity, repeatDelay: 1.1, ease: 'easeInOut',
-      }}>
-      <i /><i />
-    </motion.span>
-  </motion.span>
+  const id = 'orbit-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const body = id + '-body'
+  const ring = id + '-ring'
+  const backMask = id + '-back-mask'
+  const backRing = id + '-back-ring'
+
+  return <span className="brand-glyph" data-mode={mode} data-calm={calm ? 'true' : undefined}
+    style={{ width: size, height: size }} aria-hidden="true">
+    <svg className="companion-svg" viewBox="0 0 72 72" fill="none" focusable="false" aria-hidden="true">
+      <defs>
+        <linearGradient id={body} x1="0" y1="0" x2=".25" y2="1">
+          <stop stopColor="currentColor" />
+          <stop offset=".62" stopColor="currentColor" />
+          <stop offset="1" stopColor="var(--companion-accent)" />
+        </linearGradient>
+        <linearGradient id={ring} x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="var(--companion-glint)" />
+          <stop offset=".28" stopColor="var(--companion-accent)" />
+          <stop offset=".69" stopColor="var(--companion-deep)" stopOpacity=".7" />
+          <stop offset="1" stopColor="var(--companion-deep)" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={backRing} x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="var(--companion-accent)" />
+          <stop offset=".55" stopColor="var(--companion-accent)" stopOpacity=".6" />
+          <stop offset="1" stopColor="var(--companion-accent)" stopOpacity="0" />
+        </linearGradient>
+        <mask id={backMask} maskUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+          <rect width="72" height="72" fill="white" />
+          <path d={orbitCompanion.silhouette} fill="black" />
+        </mask>
+      </defs>
+      <g mask={`url(#${backMask})`}>
+        <g className="companion-orbit">
+          <path d={orbitCompanion.back} stroke={`url(#${backRing})`}
+            strokeWidth="4" strokeLinecap="round" opacity=".82" />
+        </g>
+      </g>
+      <g className="companion-body">
+        <path d={orbitCompanion.body} fill={`url(#${body})`} fillRule="evenodd" />
+        <g className="companion-face">
+          <g className="companion-eyes" fill="currentColor">
+            <ellipse cx="32" cy="31" rx="2.65" ry="4.6" />
+            <ellipse cx="44.5" cy="31" rx="2.65" ry="4.6" />
+          </g>
+          <g className="companion-happy" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M28.5 32.5Q32 26 35.5 32.5M41 32.5Q44.5 26 48 32.5" />
+          </g>
+        </g>
+      </g>
+      <g className="companion-orbit">
+        <path d={orbitCompanion.front} stroke={`url(#${ring})`} strokeWidth="6.1" strokeLinecap="round" />
+      </g>
+      <path className="companion-spark" d={orbitCompanion.sparkle} fill="currentColor" />
+    </svg>
+  </span>
 }
 
 export function Wordmark({ compact = false }: { compact?: boolean }) {
@@ -45,7 +84,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
   return <motion.span className={'wordmark ' + (compact ? 'wordmark-compact' : '')}
     initial={calm ? false : { opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }}
     transition={{ duration: calm ? 0 : .44, ease: 'easeOut' }}>
-    <BrandMark size={compact ? 19 : 22} />
+    <BrandMark size={compact ? 25 : 31} />
     <motion.span initial={calm ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
       transition={{ duration: calm ? 0 : .42, delay: calm ? 0 : .12, ease: 'easeOut' }}>
       unsaid<span className="brand-period">.</span>
