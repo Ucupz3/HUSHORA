@@ -4,7 +4,7 @@ import { Menu } from 'glisse'
 import type { MenuEntry } from 'glisse'
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Ban, Bookmark, Check, Ellipsis, Heart, MessageCircle, Pencil, Quote, Repeat2, Send, ShieldAlert, Trash2, VolumeX } from 'lucide-react'
+import { Ban, Bookmark, Check, Ellipsis, Heart, MessageCircle, Pencil, Plus, Quote, Repeat2, Send, ShieldAlert, Trash2, VolumeX } from 'lucide-react'
 import type { Post, User } from '../types'
 import { PostMusic } from './PostMusic'
 import { getTrack } from '../music'
@@ -17,6 +17,8 @@ type Props = {
   post: Post
   showTopic?: boolean
   usersById: Record<string, User>
+  followedIds: string[]
+  onFollowAuthor: (userId: string) => void
   onLike: (id: string) => void
   onBookmark: (id: string) => void
   onRepost: (id: string) => void
@@ -33,7 +35,7 @@ type Props = {
   onToast: (text: string) => void
 }
 
-export default function PostCard({ post, showTopic = true, usersById, onLike, onBookmark, onRepost, onOpen, onReply, onVote, onHide, onEdit, onDelete, onMuteAuthor, onBlockAuthor, onQuote, onShare, onToast }: Props) {
+export default function PostCard({ post, showTopic = true, usersById, followedIds, onFollowAuthor, onLike, onBookmark, onRepost, onOpen, onReply, onVote, onHide, onEdit, onDelete, onMuteAuthor, onBlockAuthor, onQuote, onShare, onToast }: Props) {
   const t = useT()
   const timeLabel = useTimeLabel()
   const animatePress = useContext(EffectsContext)
@@ -43,6 +45,7 @@ export default function PostCard({ post, showTopic = true, usersById, onLike, on
   const long = post.content.length > 250
   const content = long && !expanded ? post.content.slice(0, 246).trimEnd() + '…' : post.content
   const totalVotes = post.poll?.options.reduce((sum, option) => sum + option.votes, 0) || 0
+  const isFollowingAuthor = followedIds.includes(author.id)
 
   const isMine = post.userId === currentUserId
   const actions: MenuEntry[] = isMine ? [
@@ -65,7 +68,7 @@ export default function PostCard({ post, showTopic = true, usersById, onLike, on
   return (
     <article className="post-card" aria-label={t('Postingan dari ') + (post.anonymous ? t('Seseorang') : author.name)}>
       <div className="post-layout">
-        {post.anonymous ? <span className="avatar avatar-md anonymous-avatar post-avatar" aria-label={t('Akun anonim')}>?</span> : <Link className="avatar-button post-avatar" to={'/profile/' + author.username} aria-label={t('Buka profil ') + author.name}><Avatar user={author} /></Link>}
+        {post.anonymous ? <span className="avatar avatar-md anonymous-avatar post-avatar" aria-label={t('Akun anonim')}>?</span> : <span className="post-avatar post-avatar-follow-wrap"><Link className="avatar-button post-avatar-follow-link" to={'/profile/' + author.username} aria-label={t('Buka profil ') + author.name}><Avatar user={author} /></Link>{!isMine && !isFollowingAuthor && <button type="button" className="post-avatar-follow" aria-label={t('Ikuti') + ' ' + author.name} onClick={event => { event.stopPropagation(); onFollowAuthor(author.id) }}><Plus size={13} strokeWidth={2.5} /></button>}</span>}
         <div className="post-main">
           <div className="post-topline">
             <div className="post-byline">

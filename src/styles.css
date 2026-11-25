@@ -677,3 +677,10 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
   .community-selector-label { font-size: .9rem; }
   .community-motif-options { grid-template-columns: repeat(auto-fit, minmax(6.1rem, 1fr)); }
 }
+
+
+.post-avatar-follow-wrap { position: relative; }
+.post-avatar-follow-link { width: 100%; height: 100%; border-radius: 50%; }
+.post-avatar-follow-link > .avatar { width: 100%; height: 100%; }
+.post-avatar-follow { position: absolute; right: -3px; bottom: -2px; z-index: 2; display: grid; width: 19px; height: 19px; place-items: center; padding: 0; border: 2px solid var(--bg); border-radius: 50%; color: var(--bg); background: var(--text-strong); box-shadow: 0 1px 3px rgba(0,0,0,.22); cursor: pointer; transition: transform .16s ease, background .16s ease; }
+.post-avatar-follow:hover { transform: scale(1.08); }
