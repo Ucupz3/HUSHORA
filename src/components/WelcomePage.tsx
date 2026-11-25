@@ -73,6 +73,9 @@ export function WelcomePage({ calm }: { calm: boolean }) {
       </motion.div>
       {/* <a className="landing-scroll-link" href="#cerita"><ArrowDown size={17} aria-hidden="true" />{t('Lihat cara kerjanya')}</a> */}
     </section>
+    <footer className="landing-footer landing-footer-simple">
+      <span>© 2026 LangitKode.id Studio</span>
+    </footer>
     {/* Landing sections temporarily hidden. Restore this block to bring the full landing page back.
     <StoryShowcase calm={calm} />
     <RoomPreview calm={calm} />
@@ -89,10 +92,6 @@ export function WelcomePage({ calm }: { calm: boolean }) {
         </div>
       </motion.div>
     </section>
-    <footer className="landing-footer">
-      <a href="#awal" aria-label={t('Kembali ke atas')}><ArrowUp size={17} aria-hidden="true" /></a>
-      <span>© 2026 LangitKode.id Studio</span>
-    </footer>
     */}
   </div>
 }
