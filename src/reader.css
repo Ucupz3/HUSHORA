@@ -240,10 +240,13 @@ button, select { font-family: inherit; }
   width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #666;
   color: white; background: #262626; border-radius: 50%; cursor: pointer;
 }
-.profile-shortcuts { display: flex; padding: 0 var(--sheet-padding) 1rem; flex-wrap: wrap; gap: .5rem; }
-.profile-shortcuts a {
-  padding: .4rem .75rem; border: 1px solid var(--line-strong); border-radius: 2rem;
-  display: inline-flex; gap: .4rem; align-items: center; min-height: 40px; font-size: .875rem;
+.profile-interests { display: grid; gap: .55rem; padding: 0 var(--sheet-padding) 1rem; }
+.profile-interests h2 { margin: 0; color: var(--muted); font-size: .84rem; font-weight: 650; }
+.profile-interest-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.profile-interest-chip {
+  display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .75rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text);
+  background: var(--surface-soft); font-size: .875rem; line-height: 1.2;
 }
 
 .app-tabs {
