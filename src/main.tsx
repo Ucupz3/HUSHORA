@@ -11,6 +11,12 @@ import './loading-music.css'
 import './brand.css'
 import { primaryColors } from './appearance'
 
+// Temporary A/B switch: add ?glass-test=off to compare scrolling without blur.
+if (new URLSearchParams(window.location.search).get('glass-test') === 'off') {
+  document.documentElement.dataset.glassTest = 'off'
+}
+
+
 const startup = document.getElementById('startup')
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 try {
