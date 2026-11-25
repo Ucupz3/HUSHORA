@@ -437,7 +437,7 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
 .settings-language-row .language-dropdown { flex: 0 0 auto; }
 .settings-main .settings-bottom { padding-bottom: 8px; }
 @media (max-width: 760px) {
-  .settings-layout { display: block; padding: 0 0 20px; }
+  .settings-layout { display: block; padding: 14px 0 20px; }
   .settings-nav { display: none; }
   .settings-main .settings-intro { margin: 14px 14px 16px; padding: 15px; border-radius: 16px; }
   .settings-panels { display: grid; gap: 2px; }
