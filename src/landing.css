@@ -46,7 +46,7 @@
 :root[data-theme] .welcome-actions .button-primary { color: var(--bg); background: var(--text-strong); }
 :root[data-theme] .welcome-actions .button-primary:hover { background: var(--text); }
 .welcome-art { pointer-events: none; }
-.welcome-art .art-mark { z-index: 1; animation: landing-mark-float 4.6s ease-in-out infinite; }
+.welcome-art .art-mark { z-index: 1; transform: none; }
 .welcome-art .note-one { --note-tilt: -6deg; --note-drift: -15px; max-width: 12.5rem; }
 .welcome-art .note-two { --note-tilt: 5deg; --note-drift: 14px; animation-delay: -.65s; }
 .art-note {
@@ -110,10 +110,6 @@
 @keyframes landing-flow-wave {
   0%, 100% { transform: scale(1.015, .975); }
   50% { transform: scale(.985, 1.045); }
-}
-@keyframes landing-mark-float {
-  0%, 100% { transform: translateY(7px) rotate(-8deg); }
-  50% { transform: translateY(-10px) rotate(-2deg); }
 }
 @keyframes landing-note-float {
   0%, 100% { transform: translateY(0) rotate(var(--note-tilt)); }

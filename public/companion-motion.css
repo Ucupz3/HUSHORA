@@ -1,0 +1,184 @@
+/* Orbit Companion — one continuous motion system, shared by splash and app. */
+.companion-motion {
+  --companion-float-duration: 4.4s;
+  --companion-orbit-duration: 4.6s;
+  --companion-light-duration: 3.4s;
+  --companion-float-delay: 0s;
+  --companion-orbit-delay: 0s;
+  --companion-light-delay: 0s;
+}
+.companion-motion[data-mode='hero'] {
+  --companion-float-duration: 5.2s;
+  --companion-orbit-duration: 5.4s;
+  --companion-light-duration: 3.2s;
+}
+.companion-motion[data-mode='loading'] {
+  --companion-float-duration: 1.8s;
+  --companion-orbit-duration: 2.1s;
+  --companion-light-duration: 1.35s;
+}
+.companion-motion[data-mode='startup'] {
+  --companion-float-duration: 3.5s;
+  --companion-orbit-duration: 3.6s;
+  --companion-light-duration: 2.3s;
+  --companion-float-delay: .67s;
+  --companion-orbit-delay: .67s;
+  --companion-light-delay: .24s;
+}
+.companion-float, .companion-react, .companion-orbit, .companion-spark {
+  transform-box: view-box;
+  transform-origin: 36px 36px;
+}
+.companion-float {
+  animation: companion-float var(--companion-float-duration) var(--companion-float-delay) linear infinite;
+}
+.companion-orbit {
+  animation: companion-precess var(--companion-orbit-duration) var(--companion-orbit-delay) linear infinite;
+}
+.companion-react {
+  transition: transform .42s cubic-bezier(.2,.85,.22,1.2);
+}
+.companion-look {
+  transform: translate(var(--companion-look-x, 0px), var(--companion-look-y, 0px));
+  transition: transform .22s cubic-bezier(.18,.8,.3,1);
+}
+.companion-face, .companion-eyes, .companion-happy {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.companion-eyes {
+  animation: companion-blink 5.6s ease-in-out infinite;
+  transition: opacity .15s ease;
+}
+.companion-happy { opacity: 0; transition: opacity .15s ease; }
+.companion-spark {
+  transform-origin: 64px 9px;
+  animation: companion-star 4.6s ease-in-out infinite;
+}
+.companion-ring-light {
+  fill: none;
+  stroke: var(--companion-glint, #fff);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 9 91;
+  stroke-dashoffset: 100;
+  animation: companion-ring-travel var(--companion-light-duration) var(--companion-light-delay) linear infinite;
+}
+.companion-ring-light-front { opacity: .88; }
+.companion-ring-light-back { opacity: .48; stroke-width: 2; }
+[data-mode='hero'] .companion-ring-light-front {
+  filter: drop-shadow(0 0 2px var(--companion-accent));
+}
+[data-mode='hero'] .companion-face { animation: companion-glance 8s ease-in-out infinite; }
+[data-mode='hero'] .companion-eyes { animation: companion-hero-eyes 8s ease-in-out infinite; }
+[data-mode='hero'] .companion-happy { animation: companion-hero-smile 8s ease-in-out infinite; }
+[data-mode='loading'] .companion-float {
+  animation-name: companion-loading-hop;
+  animation-timing-function: cubic-bezier(.42,0,.58,1);
+}
+[data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
+[data-mode='loading'] .companion-spark { animation-duration: 1.8s; }
+[data-mode='startup'] .companion-eyes {
+  animation: companion-startup-blink .74s .10s ease-in-out both, companion-blink 5.6s .84s ease-in-out infinite;
+}
+[data-mode='startup'] .companion-spark {
+  animation: companion-star 3.5s .84s ease-in-out infinite;
+}
+
+/* Pointer response is separate from idle motion, so it never resets the loop. */
+@media (hover: hover) and (pointer: fine) {
+  .companion-motion:not([data-mode='loading']):hover .companion-react,
+  .wordmark:hover .companion-react {
+    transform: translateY(-4px) rotate(-5deg) scale(1.075);
+  }
+  .companion-motion:not([data-mode='loading']):hover .companion-happy,
+  .wordmark:hover .companion-happy { opacity: 1 !important; }
+  .companion-motion:not([data-mode='loading']):hover .companion-eyes,
+  .wordmark:hover .companion-eyes { opacity: 0 !important; }
+}
+.companion-motion:not([data-mode='loading']):active .companion-react,
+.wordmark:active .companion-react {
+  transform: translateY(3px) scale(.92,.86) rotate(4deg);
+  transition-duration: .14s;
+}
+.companion-motion:not([data-mode='loading']):active .companion-happy,
+.wordmark:active .companion-happy { opacity: 1 !important; }
+.companion-motion:not([data-mode='loading']):active .companion-eyes,
+.wordmark:active .companion-eyes { opacity: 0 !important; }
+
+/* All coordinates are in the 72-unit SVG space; the mark moves proportionally at every size. */
+@keyframes companion-float {
+  0% { transform: translateY(0px) rotate(0deg) scale(1,1); }
+  8.333% { transform: translateY(-2.501px) rotate(-2.211deg) scale(1.012,0.986); }
+  16.667% { transform: translateY(-4.734px) rotate(-4.59deg) scale(1.012,0.986); }
+  25% { transform: translateY(-6.1px) rotate(-6.5deg) scale(1,1); }
+  33.333% { transform: translateY(-6.234px) rotate(-6.668deg) scale(0.988,1.014); }
+  41.667% { transform: translateY(-5.099px) rotate(-4.289deg) scale(0.988,1.014); }
+  50% { transform: translateY(-3px) rotate(0deg) scale(1,1); }
+  58.333% { transform: translateY(-0.499px) rotate(4.289deg) scale(1.012,0.986); }
+  66.667% { transform: translateY(1.734px) rotate(6.668deg) scale(1.012,0.986); }
+  75% { transform: translateY(3.1px) rotate(6.5deg) scale(1,1); }
+  83.333% { transform: translateY(3.234px) rotate(4.59deg) scale(0.988,1.014); }
+  91.667% { transform: translateY(2.099px) rotate(2.211deg) scale(0.988,1.014); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1,1); }
+}
+@keyframes companion-loading-hop {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  25% { transform: translateY(-8px) rotate(-7deg) scale(.97,1.04); }
+  51% { transform: translateY(-3px) rotate(5deg) scale(1.015,1); }
+  76% { transform: translateY(2px) rotate(2deg) scale(1.045,.93); }
+}
+/* Both ring halves share this transform and clock. The front/back seam never separates. */
+@keyframes companion-precess {
+  0% { transform: rotate(0deg) scale(1,1); }
+  8.333% { transform: rotate(-12.5deg) scale(0.997,0.827); }
+  16.667% { transform: rotate(-21.651deg) scale(0.988,0.827); }
+  25% { transform: rotate(-25deg) scale(0.976,1); }
+  33.333% { transform: rotate(-21.651deg) scale(0.964,1.173); }
+  41.667% { transform: rotate(-12.5deg) scale(0.955,1.173); }
+  50% { transform: rotate(0deg) scale(0.952,1); }
+  58.333% { transform: rotate(12.5deg) scale(0.955,0.827); }
+  66.667% { transform: rotate(21.651deg) scale(0.964,0.827); }
+  75% { transform: rotate(25deg) scale(0.976,1); }
+  83.333% { transform: rotate(21.651deg) scale(0.988,1.173); }
+  91.667% { transform: rotate(12.5deg) scale(0.997,1.173); }
+  100% { transform: rotate(0deg) scale(1,1); }
+}
+@keyframes companion-ring-travel { to { stroke-dashoffset: 0; } }
+@keyframes companion-blink {
+  0%, 69%, 77%, 85%, 92%, 100% { transform: scaleY(1); }
+  73%, 88.5% { transform: scaleY(.12); }
+}
+@keyframes companion-startup-blink {
+  0%, 20%, 48%, 100% { transform: scaleY(1); }
+  35% { transform: scaleY(.10); }
+}
+@keyframes companion-star {
+  0%, 100% { transform: translate(0,0) scale(.92); opacity: .86; }
+  28% { transform: translate(0,-1.2px) rotate(8deg) scale(1.12); opacity: 1; }
+  48% { transform: translate(-.5px,0) rotate(-9deg) scale(.72); opacity: .58; }
+  68% { transform: translate(.3px,-.7px) rotate(6deg) scale(1.04); opacity: 1; }
+}
+@keyframes companion-glance {
+  0%, 14%, 77%, 100% { transform: translate(0,0); }
+  28%, 39% { transform: translate(2.3px,-1.3px); }
+  54%, 64% { transform: translate(-1.7px,.35px); }
+}
+@keyframes companion-hero-eyes {
+  0%, 16%, 24%, 43%, 66%, 100% { opacity: 1; transform: scaleY(1); }
+  20% { opacity: 1; transform: scaleY(.1); }
+  47%, 61% { opacity: 0; transform: scaleY(.15); }
+}
+@keyframes companion-hero-smile {
+  0%, 43%, 66%, 100% { opacity: 0; }
+  47%, 61% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-motion * { animation: none !important; transition: none !important; }
+  .companion-motion .companion-react, .companion-motion .companion-look { transform: none !important; }
+}
+:root[data-reduce-motion='true'] .companion-motion *,
+.companion-motion[data-calm='true'] * { animation: none !important; transition: none !important; }
+:root[data-reduce-motion='true'] .companion-motion :is(.companion-react,.companion-look),
+.companion-motion[data-calm='true'] :is(.companion-react,.companion-look) { transform: none !important; }

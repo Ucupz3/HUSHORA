@@ -32,7 +32,7 @@ function StartupReady() {
       startup.setAttribute('aria-hidden', 'true')
       startup.classList.add('is-ready')
       window.setTimeout(() => startup.remove(), calm ? 0 : 165)
-    }, calm ? 0 : Math.max(0, 1050 - performance.now()))
+    }, calm ? 0 : Math.max(0, 1450 - performance.now()))
     return () => window.clearTimeout(timer)
   }, [])
   return null
