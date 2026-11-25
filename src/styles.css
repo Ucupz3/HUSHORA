@@ -503,3 +503,38 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
   .community-v2-setting-block .community-choice > label { min-height: 56px; font-size: .68rem; }
   .community-v2-color-options > label { min-height: 42px !important; padding-inline: .35rem !important; }
 }
+
+/* Keep the original creation flow; only give its name/description fields the profile editor's grouped treatment. */
+.community-create-v1 .community-create-fields {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.community-create-v1 .community-field {
+  position: relative;
+  gap: .48rem;
+  padding: 1rem 1.1rem;
+  font-size: .95rem;
+}
+.community-create-v1 .community-field + .community-field { border-top: 1px solid var(--line); }
+.community-create-v1 .community-field :is(input, textarea) {
+  min-height: 34px;
+  padding: .15rem 3.7rem .15rem 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.community-create-v1 .community-field textarea { min-height: 76px; padding-right: 3rem; resize: vertical; }
+.community-create-v1 .community-field :is(input, textarea):focus { border-color: transparent; outline: 0; }
+.community-create-v1 .community-field :is(input, textarea)::placeholder { color: var(--muted-2); opacity: 1; }
+.community-create-v1 .community-field-heading > span { align-self: start; }
+@media (max-width: 760px) {
+  .community-create-v1 .community-field { padding: .9rem 1rem; }
+  .community-create-v1 .community-field :is(input, textarea) { font-size: 1rem; }
+  .community-create-v1 .community-field textarea { resize: none; }
+}

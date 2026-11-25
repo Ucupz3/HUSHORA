@@ -672,7 +672,7 @@ function CommunitiesPage({ model }: { model: Model }) {
     }]} value={tab} onChange={setTab}>
     {list.length ? <div className="community-grid">{list.map((community: Community) => <CommunityCard key={community.id} community={community} model={model} />)}</div> : <EmptyState Icon={UsersRound} title={tab === 'Diikuti' ? t('Belum ada komunitas diikuti') : t('Tidak ada komunitas ditemukan')} copy={tab === 'Diikuti' ? t('Gabung ke ruang yang terasa cocok denganmu.') : t('Coba kata kunci lain.')} />}
     </AppTabs>
-    {model.createCommunityOpen && <CreateCommunityV2 onClose={() => model.setCreateCommunityOpen(false)} onCreate={model.createCommunity} />}
+    {model.createCommunityOpen && <CreateCommunityV1 onClose={() => model.setCreateCommunityOpen(false)} onCreate={model.createCommunity} />}
   </>
 }
 
@@ -1056,7 +1056,7 @@ function CreateCommunityV1({ onClose, onCreate }: {
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}
   >
-    <form className="create-community-modal" onSubmit={submit}>
+    <form className="create-community-modal community-create-v1" onSubmit={submit}>
       <SwipeDismissGrip label={t('Tarik ke bawah untuk menutup')} onDismiss={onClose} />
       <header className="modal-header community-create-header">
         <button type="button" className="icon-button quiet" onClick={onClose} aria-label={t('Batal')}>
