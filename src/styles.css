@@ -411,7 +411,7 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
 
 
 /* Settings: category navigation on desktop, grouped native-style lists on mobile. */
-.settings-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 20px; padding: 6px 22px 28px; }
+.settings-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 20px; padding: 18px 22px 28px; }
 .settings-nav { position: sticky; top: 12px; display: grid; gap: 3px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .settings-nav-label { padding: 8px 10px 9px; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .settings-nav-item { display: flex; align-items: center; gap: 11px; min-height: 58px; padding: 8px 10px; border: 0; border-radius: 11px; color: var(--muted); text-align: left; background: transparent; cursor: pointer; }
