@@ -10,8 +10,8 @@ export function Avatar({ user, size = 'md', className = '' }: { user: User; size
   return (
     <span className={'avatar avatar-' + size + ' avatar-placeholder ' + className} aria-label={user.name}>
       <svg className="avatar-placeholder-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="7.5" r="4.1" />
-        <path d="M3.7 21a8.3 8.3 0 0 1 16.6 0H3.7Z" />
+        <circle cx="12" cy="8.5" r="4.25" />
+        <path d="M3 24c.35-5.55 4.1-9.1 9-9.1s8.65 3.55 9 9.1H3Z" />
       </svg>
     </span>
   )
