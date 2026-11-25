@@ -5,6 +5,7 @@
   --companion-star-duration: var(--companion-float-duration);
   --companion-star-delay: var(--companion-float-delay);
   --companion-star-halo-duration: var(--companion-star-duration);
+  --companion-star-halo-strength: .30;
   --companion-float-duration: 4.4s;
   --companion-orbit-duration: 4.6s;
   --companion-float-delay: 0s;
@@ -13,11 +14,14 @@
 .companion-motion[data-mode='hero'] {
   --companion-float-duration: 5.2s;
   --companion-orbit-duration: 5.4s;
+  --companion-star-halo-strength: .46;
 }
 .companion-motion[data-mode='loading'] {
   --companion-float-duration: 1.8s;
   --companion-orbit-duration: 2.1s;
+  --companion-star-duration: 3.6s;
   --companion-star-halo-duration: 3.6s;
+  --companion-star-halo-strength: .28;
 }
 .companion-motion[data-mode='startup'] {
   --companion-float-duration: 3.5s;
@@ -74,12 +78,16 @@
 }
 [data-mode='loading'] .companion-face { animation-duration: 3.6s; }
 [data-mode='loading'] .companion-eyes { animation-duration: 2.8s; }
+[data-mode='loading'] .companion-spark { animation-name: companion-loading-star; }
 [data-mode='loading'] .companion-spark-halo { animation-name: companion-loading-star-halo; }
 [data-mode='startup'] .companion-face {
   animation: companion-greet 1.3s ease-in-out both, companion-glance 6.4s 1.3s ease-in-out infinite;
 }
 [data-mode='startup'] .companion-eyes {
   animation: companion-startup-blink .74s .10s ease-in-out both, companion-blink 5.6s .84s ease-in-out infinite;
+}
+[data-mode='startup'] .companion-spark {
+  animation-delay: calc(var(--companion-float-delay) + var(--companion-float-duration));
 }
 [data-mode='startup'] .companion-spark-halo {
   animation: companion-startup-halo .86s .48s ease-in-out both,
@@ -154,22 +162,28 @@
   0%, 20%, 48%, 100% { transform: scaleY(1); }
   35% { transform: scaleY(.10); }
 }
-/* The star breathes with the character: expand at the crest, fold at the trough.
-   One soft halo per rise is enough; the shrinking star stays crisp. */
+/* The star appears on each rise, then softens into empty space before returning. */
 @keyframes companion-star {
-  0%, 100% { transform: translate(0,0) rotate(0) scale(1); }
-  29% { transform: translate(0,-1.1px) rotate(5deg) scale(1.19); }
-  53% { transform: translate(-.2px,0) rotate(0) scale(.98); }
-  79% { transform: translate(.3px,.7px) rotate(-5deg) scale(.76); }
+  0%, 100% { transform: translate(0,0) rotate(0) scale(1); opacity: 1; }
+  29% { transform: translate(0,-1.1px) rotate(7deg) scale(1.21); opacity: 1; }
+  49% { transform: translate(-.2px,0) rotate(1deg) scale(.92); opacity: .9; }
+  72%, 80% { transform: translate(.3px,.7px) rotate(-14deg) scale(.16); opacity: 0; }
 }
 @keyframes companion-star-halo {
   0%, 58%, 100% { opacity: 0; }
-  29% { opacity: .46; }
+  29% { opacity: var(--companion-star-halo-strength); }
 }
-/* Loading bobs faster; let the star resize on every hop and glow on alternate hops. */
+/* A loading hop is faster, so reveal the star on alternate hops to avoid flicker. */
+@keyframes companion-loading-star {
+  0%, 100% { transform: translate(0,0) rotate(0) scale(.9); opacity: .9; }
+  14.5% { transform: translateY(-1px) rotate(5deg) scale(1.13); opacity: 1; }
+  32% { transform: rotate(-3deg) scale(.75); opacity: .75; }
+  47%, 69% { transform: rotate(-12deg) scale(.15); opacity: 0; }
+  88% { transform: rotate(0) scale(.65); opacity: .65; }
+}
 @keyframes companion-loading-star-halo {
   0%, 29%, 100% { opacity: 0; }
-  14.5% { opacity: .38; }
+  14.5% { opacity: var(--companion-star-halo-strength); }
 }
 @keyframes companion-startup-halo {
   0%, 100% { opacity: 0; }

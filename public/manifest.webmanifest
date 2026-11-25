@@ -1,11 +1,11 @@
 {
-  "name": "Unsaid — A place for the unspoken",
+  "name": "Unsaid",
   "short_name": "Unsaid",
   "description": "Tempat untuk berbagi pikiran, cerita, dan percakapan yang berarti.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8f7f5",
-  "theme_color": "#f8f7f5",
+  "background_color": "#121211",
+  "theme_color": "#121211",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Unsaid Startup';
+  src: url('/startup-font.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
 .startup {
   position: fixed;
   inset: 0;
@@ -16,7 +23,7 @@
 .startup-word {
   display: flex;
   align-items: center;
-  font: 800 clamp(2.7rem, 11vw, 5.5rem)/1 system-ui, sans-serif;
+  font: 800 clamp(2.7rem, 11vw, 5.5rem)/1 'Unsaid Startup', system-ui, sans-serif;
   letter-spacing: -.075em;
 }
 .startup-emblem {
@@ -76,6 +83,13 @@
   100% { opacity: 1; transform: none; }
 }
 @keyframes startup-turn { to { transform: rotate(1turn); } }
+/* Installed apps already display the centered native launch image. Start with
+   the complete lockup so the handoff does not flash back to an empty screen. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .startup-lift, .startup-orbit-reveal, .startup-spark-reveal, .startup-letter {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .startup, .startup * { animation: none; transition: none; }
 }
