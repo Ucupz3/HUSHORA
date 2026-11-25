@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import '@fontsource-variable/dm-sans/wght.css'
+import 'glisse/styles.css'
 import './styles.css'
 import './reader.css'
 import './interactions.css'
