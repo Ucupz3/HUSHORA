@@ -5,7 +5,7 @@ import { afterStartup } from '../startupReady'
 import { OrbitGradient } from './OrbitGradient'
 
 const CENTER = 36
-const INTERNAL_ORBIT_DURATION = 900
+const INTERNAL_ORBIT_DURATION = 500
 const BREAKOUT_DURATION = 480
 const ROTATION_DURATION = 1050
 const GLOW_CYCLE_DURATION = 1450

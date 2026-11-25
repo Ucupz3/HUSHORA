@@ -116,13 +116,10 @@
   .community-skeleton-meta > i { width:35%; }
 }
 
-/* One shared, legible brand spinner size across feed and page content. */
-.brand-spinner { width:58px; height:58px; }
-.brand-spinner > svg { width:48px; height:48px; }
+/* Page spinners share the same 30px logo and 42px orbit slot as the home feed. */
+.brand-spinner,
 .feed-load-center .brand-spinner,
-.api-content-spinner .brand-spinner { width:58px; height:58px; }
-.feed-load-center .brand-spinner > svg,
-.api-content-spinner .brand-spinner > svg { width:48px; height:48px; }
+.api-content-spinner .brand-spinner { width:42px; height:42px; }
 .api-content-spinner { min-height:240px; }
 .api-content-skeleton .skeleton-row { min-height:88px; padding-block:1.25rem; }
 .api-content-skeleton .skeleton-avatar { width:44px; height:44px; }
@@ -132,6 +129,5 @@
 .api-skeleton-profile .skeleton-row:first-child { min-height:98px; }
 .api-skeleton-profile .skeleton-row:first-child .skeleton-avatar { width:52px; height:52px; }
 @media (max-width:760px) {
-  .brand-spinner,.feed-load-center .brand-spinner,.api-content-spinner .brand-spinner { width:58px; height:58px; }
-  .brand-spinner > svg,.feed-load-center .brand-spinner > svg,.api-content-spinner .brand-spinner > svg { width:48px; height:48px; }
+  .brand-spinner,.feed-load-center .brand-spinner,.api-content-spinner .brand-spinner { width:42px; height:42px; }
 }

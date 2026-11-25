@@ -5,7 +5,7 @@ import { BrandMark } from './ui'
 
 export function BrandSpinner({ label }: { label: string }) {
   return <span className="brand-spinner" role="status" aria-label={label}>
-    <BrandMark size={48} mode="loading" />
+    <BrandMark size={30} mode="loading" />
   </span>
 }
 
@@ -25,6 +25,9 @@ export function FeedLoadStage({ phase, rows = 4 }: { phase: 'spinner' | 'skeleto
 
 export type PageLoadKind = 'messages' | 'discover' | 'communities' | 'activity' | 'profile' | 'settings' | 'saved' | 'drafts' | 'thread'
 
+const PAGE_SPINNER_MS = 2800
+const PAGE_READY_MS = 3050
+
 const PageLoadContext = createContext<'spinner' | 'skeleton' | 'ready'>('ready')
 
 export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children: ReactNode }) {
@@ -34,8 +37,8 @@ export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children
     let spinnerTimer: number | undefined
     let readyTimer: number | undefined
     const stopWaiting = afterStartup(() => {
-      spinnerTimer = window.setTimeout(() => setPhase('skeleton'), 850)
-      readyTimer = window.setTimeout(() => setPhase('ready'), 1550)
+      spinnerTimer = window.setTimeout(() => setPhase('skeleton'), PAGE_SPINNER_MS)
+      readyTimer = window.setTimeout(() => setPhase('ready'), PAGE_READY_MS)
     })
     return () => { stopWaiting(); window.clearTimeout(spinnerTimer); window.clearTimeout(readyTimer) }
   }, [kind])
