@@ -9,10 +9,11 @@ import PostCard from './PostCard'
 import { ReaderButton } from './ReaderControls'
 import { Avatar, EmptyState } from './ui'
 import { FeedLoadStage } from './Loading'
+import { afterStartup } from '../startupReady'
 
 // Demo only: allow the orbit breakout and a full turn before the skeleton.
-const DEMO_SPINNER_MS = 1650
-const DEMO_READY_MS = 1950
+const DEMO_SPINNER_MS = 2300
+const DEMO_READY_MS = 2600
 
 export default function HomePage({ model }: { model: Model }) {
   const t = useT()
@@ -22,9 +23,15 @@ export default function HomePage({ model }: { model: Model }) {
   const skeletonTimer = useRef<number | undefined>(undefined)
   const feedTimer = useRef<number | undefined>(undefined)
   useEffect(() => {
-    skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), DEMO_SPINNER_MS)
-    feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), DEMO_READY_MS)
-    return () => { window.clearTimeout(skeletonTimer.current); window.clearTimeout(feedTimer.current) }
+    const stopWaiting = afterStartup(() => {
+      skeletonTimer.current = window.setTimeout(() => setFeedPhase('skeleton'), DEMO_SPINNER_MS)
+      feedTimer.current = window.setTimeout(() => setFeedPhase('ready'), DEMO_READY_MS)
+    })
+    return () => {
+      stopWaiting()
+      window.clearTimeout(skeletonTimer.current)
+      window.clearTimeout(feedTimer.current)
+    }
   }, [])
   let visible = model.posts.filter((post: Post) => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId))
   if (model.feedTab === 'Mengikuti') visible = visible.filter((post: Post) => model.followedIds.includes(post.userId) || post.userId === currentUserId)

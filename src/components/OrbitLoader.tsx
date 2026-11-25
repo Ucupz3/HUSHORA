@@ -1,9 +1,10 @@
 import { useContext, useId, useLayoutEffect, useRef } from 'react'
 import { MotionConfigContext, useReducedMotion } from 'motion/react'
 import { orbitCompanion } from '../brand'
+import { afterStartup } from '../startupReady'
 
 const CENTER = 36
-const INTRO_HOLD = 70
+const INTERNAL_ORBIT_DURATION = 650
 const BREAKOUT_DURATION = 480
 const ROTATION_DURATION = 1050
 const BODY_TRANSFORM = 'translate(6.12 6.12) scale(.83)'
@@ -18,12 +19,18 @@ const point = (rx: number, ry: number, tilt: number, angle: number) => {
 }
 const xy = (p: number[]) => p.map(n => n.toFixed(3)).join(' ')
 
-function orbitAt(progress: number) {
+function orbitAt(progress: number, idleProgress = 1) {
+  // Start with a closed, tilted ring that rocks around the bubble in its own plane.
+  const idleEase = idleProgress * idleProgress * (3 - 2 * idleProgress)
+  const internalTilt = mix(-20, -31, idleEase)
+  const internalHeight = mix(10.3, 8.9, idleEase)
+  const internalLightStart = point(28, 28, 0, 157 + 68 * idleEase)
+  const internalLightEnd = point(28, 28, 0, -23 + 68 * idleEase)
   // One continuous ellipse: open the gap while expanding both axes into a circle.
   const ease = progress * progress * (3 - 2 * progress)
   const rx = mix(26.2, 33.4, ease)
-  const ry = mix(10.3, 33.4, ease)
-  const tilt = mix(-20, 0, ease)
+  const ry = mix(internalHeight, 33.4, ease)
+  const tilt = mix(internalTilt, 0, ease)
   const sweep = mix(360, 104, ease)
   // Reach exactly the angular velocity of the external spinner at the handoff.
   const head = 360 + (360 / ROTATION_DURATION) * BREAKOUT_DURATION * progress * progress / 2
@@ -36,7 +43,7 @@ function orbitAt(progress: number) {
     d: `M${xy(start)}${arc} ${xy(mid)}${arc} ${xy(end)}`,
     tilt,
     stroke: mix(4.35, 3.9, ease),
-    gradient: [mix(9, start[0], ease), mix(47, start[1], ease), mix(63, end[0], ease), mix(25, end[1], ease)],
+    gradient: [mix(internalLightStart[0], start[0], ease), mix(internalLightStart[1], start[1], ease), mix(internalLightEnd[0], end[0], ease), mix(internalLightEnd[1], end[1], ease)],
     star: 1 - ease,
   }
 }
@@ -51,7 +58,7 @@ export function OrbitLoader({ size }: { size: number }) {
   const gradient = useRef<SVGLinearGradientElement>(null)
   const back = useRef<SVGRectElement>(null)
   const star = useRef<SVGGElement>(null)
-  const initial = orbitAt(calm ? 1 : 0)
+  const initial = orbitAt(calm ? 1 : 0, 0)
 
   useLayoutEffect(() => {
     const ring = arc.current
@@ -61,8 +68,8 @@ export function OrbitLoader({ size }: { size: number }) {
     const spark = star.current
     if (!ring || !rotor || !light || !backHalf || !spark) return
 
-    function paint(progress: number) {
-      const pose = orbitAt(progress)
+    function paint(progress: number, idleProgress = 1) {
+      const pose = orbitAt(progress, idleProgress)
       ring!.setAttribute('d', pose.d)
       ring!.setAttribute('stroke-width', String(pose.stroke))
       backHalf!.setAttribute('transform', `rotate(${pose.tilt} 36 36)`)
@@ -77,17 +84,23 @@ export function OrbitLoader({ size }: { size: number }) {
       return
     }
 
-    paint(0)
+    paint(0, 0)
     let frame = 0
-    const start = performance.now()
-    const step = (now: number) => {
-      const progress = Math.max(0, Math.min(1, (now - start - INTRO_HOLD) / BREAKOUT_DURATION))
-      paint(progress)
-      if (progress < 1) frame = requestAnimationFrame(step)
-      else rotor.setAttribute('data-spinning', 'true')
-    }
-    frame = requestAnimationFrame(step)
+    const stopWaiting = afterStartup(() => {
+      let start: number | undefined
+      const step = (now: number) => {
+        start ??= now
+        const elapsed = now - start
+        const idle = Math.min(1, elapsed / INTERNAL_ORBIT_DURATION)
+        const progress = Math.max(0, Math.min(1, (elapsed - INTERNAL_ORBIT_DURATION) / BREAKOUT_DURATION))
+        paint(progress, idle)
+        if (progress < 1) frame = requestAnimationFrame(step)
+        else rotor.setAttribute('data-spinning', 'true')
+      }
+      frame = requestAnimationFrame(step)
+    })
     return () => {
+      stopWaiting()
       cancelAnimationFrame(frame)
       rotor.removeAttribute('data-spinning')
     }
