@@ -11,6 +11,12 @@ import './loading-music.css'
 import './brand.css'
 import { primaryColors } from './appearance'
 
+const userAgent = navigator.userAgent
+const isAndroid = /Android/i.test(userAgent)
+const isIOS = /iPhone|iPad|iPod/i.test(userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+document.documentElement.dataset.platform = isAndroid ? 'android' : isIOS ? 'ios' : 'other'
+
 
 
 const startup = document.getElementById('startup')

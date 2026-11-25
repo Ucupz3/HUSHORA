@@ -49,6 +49,15 @@
   --avatar-placeholder-fg: #6f6c67;
 }
 
+:root[data-platform='android'] {
+  --lg-blur: 0px;
+  --lg-filter: saturate(1);
+  --lg-glass: color-mix(in srgb, var(--surface) 94%, transparent);
+  --lg-glass-active: color-mix(in srgb, var(--surface-soft) 97%, transparent);
+  --lg-surface: color-mix(in srgb, var(--surface-raised) 98%, transparent);
+  --lg-segment-track: color-mix(in srgb, var(--surface-soft) 88%, transparent);
+}
+
 :root[data-reduce-transparency='true'] { --glass: var(--surface); --dock-shadow: 0 5px 18px rgba(30,27,23,.14); }
 * { box-sizing: border-box; }
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted-2) 38%, transparent) transparent; }

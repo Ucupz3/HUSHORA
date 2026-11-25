@@ -93,6 +93,21 @@ button, select { font-family: inherit; }
 :root[data-reduce-transparency='true'] :is(.modal-backdrop,.mobile-header,.home-tabs,.cover-symbol) {
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
+:root[data-platform='android'] :is(.lg-menu-surface, .lg-slider-thumb, .lg-switch-thumb) {
+  --lg-thumb-blur: 0px !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-platform='android'] .lg-glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-platform='android'] .lg-menu-surface { background: var(--lg-surface); }
+:root[data-platform='android'] :is(.mobile-header, .main-column > .app-tabs) {
+  background: var(--bg);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 :root[data-reduce-transparency='true'] .modal-backdrop { background: var(--bg); }
 @media (max-width: 760px) {
   .main-column > .page-header:has(> button) { display: flex; justify-content: space-between; min-height: 58px; padding-inline: 18px; }
