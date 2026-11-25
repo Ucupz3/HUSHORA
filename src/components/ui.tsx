@@ -3,13 +3,16 @@ import { useContext } from 'react'
 import { motion, MotionConfigContext } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { MessageCircle, UserRound } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import type { User } from '../types'
 
 export function Avatar({ user, size = 'md', className = '' }: { user: User; size?: 'xs' | 'sm' | 'md' | 'lg'; className?: string }) {
   return (
     <span className={'avatar avatar-' + size + ' avatar-placeholder ' + className} aria-label={user.name}>
-      <UserRound className="avatar-placeholder-icon" aria-hidden="true" />
+      <svg className="avatar-placeholder-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="7.5" r="4.1" />
+        <path d="M3.7 21a8.3 8.3 0 0 1 16.6 0H3.7Z" />
+      </svg>
     </span>
   )
 }
