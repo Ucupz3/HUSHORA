@@ -69,3 +69,17 @@
 .compose-music { display: flex; align-items: center; gap: .45rem; }
 .compose-music .post-music { margin-bottom: .25rem; }
 :root[data-reduce-motion='true'] .music-picker[open] { animation: none; }
+
+.api-load-spinner { min-height: min(42vh, 320px); display:grid; place-items:center; }
+.api-load-spinner .brand-spinner,.api-load-spinner .brand-glyph { width:54px; height:54px; }
+.page-skeleton { min-height:65vh; }
+.skeleton-profile { display:grid; justify-items:start; gap:.7rem; padding:1.2rem 0; }
+.skeleton-profile .skeleton-avatar { width:76px; height:76px; margin-bottom:.35rem; }
+.skeleton-profile .skeleton-line { width:38%; }
+.skeleton-profile .skeleton-line + .skeleton-line { width:64%; }
+.skeleton-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; padding-top:1rem; }
+.skeleton-card { display:grid; gap:.65rem; padding:1rem; min-height:116px; border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
+.skeleton-card .skeleton-line:first-child { width:58%; }
+.skeleton-card .skeleton-line:nth-child(2) { width:84%; }
+.skeleton-card .skeleton-line:last-child { width:69%; }
+@media (max-width:760px) { .api-load-spinner { min-height:38vh; } .skeleton-cards { grid-template-columns:1fr; } }

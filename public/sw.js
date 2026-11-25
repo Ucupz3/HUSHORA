@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unsaid-shell-v25'
+const CACHE_NAME = 'unsaid-shell-v26'
 const APP_SHELL = [
   '/', '/manifest.webmanifest', '/icon.svg', '/icon-maskable.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png', '/companion-motion.css', '/startup.css', '/startup-font.woff2', '/media/kopi-filter.jpg',
   '/media/demo/mrt-bundaran-hi.webp', '/media/demo/perpustakaan-cikini.webp',

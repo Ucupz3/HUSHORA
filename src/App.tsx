@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, MotionConfig, useScroll, useTransform } from 'motion/react'
 import { ChoiceBar, LanguageDropdown, EffectsContext, ReaderButton, ReaderDock, useMediaQuery } from './components/ReaderControls'
 import { AppTabs } from './components/AppTabs'
-import { BrandSpinner, FeedLoadStage, PageSkeleton } from './components/Loading'
+import { ApiPageLoader, BrandSpinner, FeedLoadStage, PageSkeleton } from './components/Loading'
 import { MusicPicker, PostMusic } from './components/PostMusic'
 import { getTrack } from './music'
 import { WelcomePage } from './components/WelcomePage'
@@ -542,23 +542,23 @@ function AppFrame() {
         {!model.isOnline && <div className="offline-banner"><span />{t('Kamu sedang offline. Cerita tersimpan di perangkat ini.')}</div>}
         <Routes>
           <Route path="/home" element={<Suspense fallback={<FeedLoadStage phase="spinner" />}><HomePage model={model} /></Suspense>} />
-          <Route path="/discover" element={<DiscoverPage model={model} />} />
-          <Route path="/communities" element={<CommunitiesPage model={model} />} />
-          <Route path="/communities/:slug" element={<CommunityPage model={model} />} />
-          <Route path="/activity" element={<ActivityPage model={model} />} />
-          <Route path="/messages" element={<Suspense fallback={<PageSkeleton kind="messages" />}><MessagesPage conversations={conversations} usersById={usersById}
+          <Route path="/discover" element={<ApiPageLoader key={location.pathname} kind="discover"><DiscoverPage model={model} /></ApiPageLoader>} />
+          <Route path="/communities" element={<ApiPageLoader key={location.pathname} kind="communities"><CommunitiesPage model={model} /></ApiPageLoader>} />
+          <Route path="/communities/:slug" element={<ApiPageLoader key={location.pathname} kind="communities"><CommunityPage model={model} /></ApiPageLoader>} />
+          <Route path="/activity" element={<ApiPageLoader key={location.pathname} kind="activity"><ActivityPage model={model} /></ApiPageLoader>} />
+          <Route path="/messages" element={<Suspense fallback={<PageSkeleton kind="messages" />}><ApiPageLoader key={location.pathname} kind="messages"><MessagesPage conversations={conversations} usersById={usersById}
             posts={posts} currentUserId={currentUserId} blockedIds={blockedIds} selectedId={selectedConversationId}
             openConversation={openConversation} closeConversation={() => setSelectedConversationId('')}
             toggleConversationPinned={toggleConversationPinned} toggleConversationMuted={toggleConversationMuted}
             deleteConversation={deleteConversation} blockParticipant={blockConversationParticipant}
             markConversationUnread={markConversationUnread} markConversationRead={markConversationRead}
-            startConversation={startConversation} sendMessage={sendMessage} calm={calm} /></Suspense>} />
-          <Route path="/saved" element={<SavedPage model={model} />} />
-          <Route path="/profile" element={<ProfilePage model={model} />} />
-          <Route path="/profile/:username" element={<ProfilePage model={model} />} />
-          <Route path="/settings" element={<SettingsPage model={model} />} />
-          <Route path="/drafts" element={<DraftsPage model={model} />} />
-          <Route path="/post/:postId" element={<PostPage model={model} />} />
+            startConversation={startConversation} sendMessage={sendMessage} calm={calm} /></ApiPageLoader></Suspense>} />
+          <Route path="/saved" element={<ApiPageLoader key={location.pathname} kind="saved"><SavedPage model={model} /></ApiPageLoader>} />
+          <Route path="/profile" element={<ApiPageLoader key={location.pathname} kind="profile"><ProfilePage model={model} /></ApiPageLoader>} />
+          <Route path="/profile/:username" element={<ApiPageLoader key={location.pathname} kind="profile"><ProfilePage model={model} /></ApiPageLoader>} />
+          <Route path="/settings" element={<ApiPageLoader key={location.pathname} kind="settings"><SettingsPage model={model} /></ApiPageLoader>} />
+          <Route path="/drafts" element={<ApiPageLoader key={location.pathname} kind="drafts"><DraftsPage model={model} /></ApiPageLoader>} />
+          <Route path="/post/:postId" element={<ApiPageLoader key={location.pathname} kind="thread"><PostPage model={model} /></ApiPageLoader>} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </main>
