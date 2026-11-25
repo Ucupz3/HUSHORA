@@ -50,7 +50,7 @@ export default function PostCard({ post, showTopic = true, usersById, followedId
 
   useEffect(() => {
     if (!isFollowingAuthor || !showFollowCheck) return
-    const timeout = window.setTimeout(() => setShowFollowCheck(false), 440)
+    const timeout = window.setTimeout(() => setShowFollowCheck(false), 820)
     return () => window.clearTimeout(timeout)
   }, [isFollowingAuthor, showFollowCheck])
 
@@ -77,8 +77,8 @@ export default function PostCard({ post, showTopic = true, usersById, followedId
       <div className="post-layout">
         {post.anonymous ? <span className="avatar avatar-md anonymous-avatar post-avatar" aria-label={t('Akun anonim')}>?</span> : <span className="post-avatar post-avatar-follow-wrap">
           <Link className="avatar-button post-avatar-follow-link" to={'/profile/' + author.username} aria-label={t('Buka profil ') + author.name}><Avatar user={author} /></Link>
-          {!isMine && <AnimatePresence mode="wait" initial={false}>
-            {!isFollowingAuthor ? <motion.button key="follow" type="button" className="post-avatar-follow" aria-label={t('Ikuti') + ' ' + author.name} whileTap={animatePress ? { scale: 1.2 } : undefined} initial={{ scale: .7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .35, opacity: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 19 }} onClick={event => { event.stopPropagation(); setShowFollowCheck(true); onFollowAuthor(author.id) }}><Plus size={13} strokeWidth={2.5} /></motion.button> : showFollowCheck && <motion.span key="followed" className="post-avatar-follow post-avatar-follow-check" aria-label={t('Mengikuti') + ' ' + author.name} initial={{ scale: .55, opacity: 0 }} animate={{ scale: [ .55, 1.16, 1 ], opacity: 1 }} exit={{ scale: .25, opacity: 0 }} transition={{ duration: .2, ease: 'easeOut' }}><Check size={11} strokeWidth={3} /></motion.span>}
+          {!isMine && <AnimatePresence initial={false}>
+            {!isFollowingAuthor ? <motion.button key="follow" type="button" className="post-avatar-follow" aria-label={t('Ikuti') + ' ' + author.name} whileTap={animatePress ? { scale: 1.2 } : undefined} initial={{ scale: .7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .55, opacity: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 19 }} onClick={event => { event.stopPropagation(); setShowFollowCheck(true); onFollowAuthor(author.id) }}><Plus size={13} strokeWidth={2.5} /></motion.button> : showFollowCheck && <motion.span key="followed" className="post-avatar-follow post-avatar-follow-check" aria-label={t('Mengikuti') + ' ' + author.name} initial={{ scale: .55, opacity: 0 }} animate={{ scale: [ .55, 1.16, 1 ], opacity: 1 }} exit={{ scale: .25, opacity: 0 }} transition={{ duration: .26, ease: 'easeOut' }}><Check size={11} strokeWidth={3} /></motion.span>}
           </AnimatePresence>}
         </span>}
         <div className="post-main">
@@ -115,7 +115,7 @@ export default function PostCard({ post, showTopic = true, usersById, followedId
           </div>}
 
           <div className="post-actions">
-            <motion.button whileTap={animatePress ? { scale: 1.1 } : undefined} animate={animatePress && post.liked ? { scale: [1, 1.14, 1] } : { scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 16 }} aria-pressed={post.liked} className={'post-action ' + (post.liked ? 'action-liked' : '')} onClick={() => onLike(post.id)} aria-label={post.liked ? t('Batal suka') : t('Suka cerita')}><motion.span animate={animatePress && post.liked ? { scale: [1, .72, 1.28, 1] } : { scale: 1 }} transition={{ duration: .36, ease: 'easeOut' }}><Heart size={18} fill={post.liked ? 'currentColor' : 'none'} /></motion.span><span>{formatCount(post.likes)}</span></motion.button>
+            <motion.button whileTap={animatePress ? { scale: 1.08 } : undefined} aria-pressed={post.liked} className={'post-action ' + (post.liked ? 'action-liked' : '')} onClick={() => onLike(post.id)} aria-label={post.liked ? t('Batal suka') : t('Suka cerita')}><motion.span className="post-like-icon" animate={animatePress && post.liked ? { scale: [1, .72, 1.28, 1] } : { scale: 1 }} transition={{ duration: .36, ease: 'easeOut' }}><Heart size={18} fill={post.liked ? 'currentColor' : 'none'} /></motion.span><span>{formatCount(post.likes)}</span></motion.button>
             <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} className="post-action" onClick={() => onReply(post.id)} aria-label={t('Balas')}><MessageCircle size={18} /><span>{formatCount(post.replyCount)}</span></motion.button>
             <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} aria-pressed={post.reposted} className={'post-action ' + (post.reposted ? 'action-reposted' : '')} onClick={() => onRepost(post.id)} aria-label={t('Bagikan ulang')}><Repeat2 size={18} /><span>{formatCount(post.reposts)}</span></motion.button>
             <motion.button whileTap={animatePress ? { scale: 0.88 } : undefined} transition={{ type: 'spring', stiffness: 500, damping: 18 }} className="post-action" onClick={() => onShare(post.id)} aria-label={t('Kirim cerita')}><Send size={18} /></motion.button>
