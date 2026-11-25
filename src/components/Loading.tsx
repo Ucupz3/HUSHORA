@@ -5,7 +5,7 @@ import { BrandMark } from './ui'
 
 export function BrandSpinner({ label }: { label: string }) {
   return <span className="brand-spinner" role="status" aria-label={label}>
-    <BrandMark size={30} mode="loading" />
+    <BrandMark size={48} mode="loading" />
   </span>
 }
 
