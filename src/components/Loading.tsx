@@ -42,16 +42,32 @@ export function ApiPageLoader({ kind, children }: { kind: PageLoadKind; children
   return <PageLoadContext.Provider value={phase}>{children}</PageLoadContext.Provider>
 }
 
+function CommunitySkeletonCards({ count = 4 }: { count?: number }) {
+  return <div className="community-skeleton-grid" aria-hidden="true">
+    {Array.from({ length: count }, (_, index) => <article className="community-skeleton-card" key={index}>
+      <div className="community-skeleton-cover"><i /><i /></div>
+      <div className="community-skeleton-body">
+        <div className="community-skeleton-title"><i /><i /></div>
+        <i className="community-skeleton-description" />
+        {index % 2 === 0 && <i className="community-skeleton-description community-skeleton-description-short" />}
+        <div className="community-skeleton-meta"><i /><i /></div>
+      </div>
+    </article>)}
+  </div>
+}
+
 export function PageContentLoading({ kind, children }: { kind: PageLoadKind; children: ReactNode }) {
   const phase = useContext(PageLoadContext)
   const t = useT()
   if (phase === 'ready') return children
   if (phase === 'spinner') return <div className="api-content-spinner" role="status" aria-busy="true"><BrandSpinner label={t('Memuat halaman…')} /></div>
   return <section className={'api-content-skeleton api-skeleton-' + kind} role="status" aria-label={t('Memuat halaman…')} aria-busy="true">
-    {Array.from({ length: kind === 'activity' || kind === 'messages' ? 4 : 3 }, (_, index) => <div className="skeleton-row" key={index}>
-      <i className="skeleton-avatar" /><div><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>
-    </div>)}
-    {(kind === 'communities' || kind === 'discover') && <div className="skeleton-cards">{Array.from({ length: 2 }, (_, index) => <div className="skeleton-card" key={index}><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>)}</div>}
+    {kind === 'communities' ? <CommunitySkeletonCards /> : <>
+      {Array.from({ length: kind === 'activity' || kind === 'messages' ? 4 : 3 }, (_, index) => <div className="skeleton-row" key={index}>
+        <i className="skeleton-avatar" /><div><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>
+      </div>)}
+      {kind === 'discover' && <div className="skeleton-cards">{Array.from({ length: 2 }, (_, index) => <div className="skeleton-card" key={index}><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>)}</div>}
+    </>}
   </section>
 }
 
@@ -60,14 +76,16 @@ export function PageSkeleton({ kind }: { kind: PageLoadKind | 'feed' }) {
   const loading = t(kind === 'messages' ? 'Memuat pesan…' : kind === 'feed' ? 'Memuat beranda…' : 'Memuat halaman…')
   return <section className={'page-skeleton skeleton-' + kind} aria-busy="true" aria-label={loading}>
     <div className="skeleton-header"><BrandSpinner label={loading} /><i className="skeleton-line" /></div>
-    <div className="skeleton-list" aria-hidden="true">
-      {Array.from({ length: kind === 'messages' ? 6 : kind === 'activity' || kind === 'communities' ? 5 : 3 }, (_, index) => <div className="skeleton-row" key={index}>
-        <i className="skeleton-avatar" />
-        <div><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>
-      </div>)}
-    </div>
-    {kind === 'messages' && <div className="skeleton-chat" aria-hidden="true"><i className="skeleton-line" /><i className="skeleton-line" /></div>}
-    {kind === 'profile' && <div className="skeleton-profile" aria-hidden="true"><i className="skeleton-avatar" /><i className="skeleton-line" /><i className="skeleton-line" /></div>}
-    {(kind === 'communities' || kind === 'discover') && <div className="skeleton-cards" aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <div className="skeleton-card" key={index}><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>)}</div>}
+    {kind === 'communities' ? <CommunitySkeletonCards /> : <>
+      <div className="skeleton-list" aria-hidden="true">
+        {Array.from({ length: kind === 'messages' ? 6 : kind === 'activity' ? 5 : 3 }, (_, index) => <div className="skeleton-row" key={index}>
+          <i className="skeleton-avatar" />
+          <div><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>
+        </div>)}
+      </div>
+      {kind === 'messages' && <div className="skeleton-chat" aria-hidden="true"><i className="skeleton-line" /><i className="skeleton-line" /></div>}
+      {kind === 'profile' && <div className="skeleton-profile" aria-hidden="true"><i className="skeleton-avatar" /><i className="skeleton-line" /><i className="skeleton-line" /></div>}
+      {kind === 'discover' && <div className="skeleton-cards" aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <div className="skeleton-card" key={index}><i className="skeleton-line" /><i className="skeleton-line" /><i className="skeleton-line" /></div>)}</div>}
+    </>}
   </section>
 }
