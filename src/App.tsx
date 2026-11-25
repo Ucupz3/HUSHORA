@@ -1025,6 +1025,7 @@ function CreateCommunityV1({ onClose, onCreate }: {
   const [icon, setIcon] = useState('message')
   const [color, setColor] = useState('coral')
   const [cover, setCover] = useState('motif-orbit')
+  const [appearance, setAppearance] = useState('Ikon')
   const [nameError, setNameError] = useState('')
   const PreviewIcon = communityIcons[icon]
   const ready = Boolean(name.trim() && description.trim())
@@ -1108,6 +1109,8 @@ function CreateCommunityV1({ onClose, onCreate }: {
             icon={icon}
             color={color}
             cover={cover}
+            appearance={appearance}
+            onAppearanceChange={setAppearance}
             onIconChange={setIcon}
             onColorChange={setColor}
             onCoverChange={setCover}
@@ -1263,47 +1266,43 @@ function CreateCommunityV2({ onClose, onCreate }: {
 }
 
 
-function CommunityAppearancePicker({ icon, color, cover, onIconChange, onColorChange, onCoverChange }: {
+function CommunityAppearancePicker({ icon, color, cover, appearance, onAppearanceChange, onIconChange, onColorChange, onCoverChange }: {
   icon: string
   color: string
   cover: string
+  appearance: string
+  onAppearanceChange: (value: string) => void
   onIconChange: (value: string) => void
   onColorChange: (value: string) => void
   onCoverChange: (value: string) => void
 }) {
   const t = useT()
-  return <div className="community-appearance-picker">
-    <fieldset className="community-picker-group">
-      <legend>{t('Ikon')}</legend>
-      <div className="community-picker-icon-grid">
-        {communityIconChoices.map(({ id, label, Icon }) => <label className="community-picker-icon" key={id}>
-          <input className="sr-only" type="radio" name="community-icon" value={id} checked={icon === id} onChange={() => onIconChange(id)} />
-          <span><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
-          <small>{t(label)}</small>
-        </label>)}
-      </div>
-    </fieldset>
-    <fieldset className="community-picker-group">
-      <legend>{t('Warna tema')}</legend>
-      <div className="community-picker-color-grid">
-        {communityColorChoices.map(choice => <label className="community-picker-color" key={choice.id}>
-          <input className="sr-only" type="radio" name="community-color" value={choice.id} checked={color === choice.id} onChange={() => onColorChange(choice.id)} />
-          <span className="community-picker-swatch" style={{ backgroundColor: choice.color }}>{color === choice.id && <Check size={13} />}</span>
-          <small>{t(choice.label)}</small>
-        </label>)}
-      </div>
-    </fieldset>
-    <fieldset className="community-picker-group">
-      <legend>{t('Motif latar')}</legend>
-      <div className="community-picker-cover-grid">
-        {communityMotifChoices.map(choice => <label className="community-picker-cover" key={choice.id}>
-          <input className="sr-only" type="radio" name="community-motif" value={choice.id} checked={cover === choice.id} onChange={() => onCoverChange(choice.id)} />
-          <span className={'community-cover cover-color-' + color + ' ' + choice.id} aria-hidden="true"><span className="cover-symbol"><MessageCircle size={15} /></span></span>
-          <small>{t(choice.label)}</small>
-        </label>)}
-      </div>
-    </fieldset>
-  </div>
+  return <AppTabs label={t('Tampilan')} tabs={['Ikon', 'Warna tema', 'Motif latar']} value={appearance} onChange={onAppearanceChange}>
+    {appearance === 'Ikon' && <fieldset className="community-choice community-selector-grid">
+      <legend className="sr-only">{t('Ikon')}</legend>
+      {communityIconChoices.map(({ id, label, Icon }) => <label className="community-selector-option" key={id}>
+        <input className="sr-only" type="radio" name="community-icon" value={id} checked={icon === id} onChange={() => onIconChange(id)} />
+        <span className="community-selector-swatch community-icon-swatch"><Icon size={14} strokeWidth={1.9} aria-hidden="true" /></span>
+        <span className="community-selector-label">{t(label)}</span>
+      </label>)}
+    </fieldset>}
+    {appearance === 'Warna tema' && <fieldset className="community-choice community-selector-grid">
+      <legend className="sr-only">{t('Warna tema')}</legend>
+      {communityColorChoices.map(choice => <label className="community-selector-option" key={choice.id}>
+        <input className="sr-only" type="radio" name="community-color" value={choice.id} checked={color === choice.id} onChange={() => onColorChange(choice.id)} />
+        <span className="community-selector-swatch" style={{ backgroundColor: choice.color }} aria-hidden="true" />
+        <span className="community-selector-label">{t(choice.label)}</span>
+      </label>)}
+    </fieldset>}
+    {appearance === 'Motif latar' && <fieldset className="community-choice community-selector-grid community-motif-selector-grid">
+      <legend className="sr-only">{t('Motif latar')}</legend>
+      {communityMotifChoices.map(choice => <label className="community-selector-option" key={choice.id}>
+        <input className="sr-only" type="radio" name="community-motif" value={choice.id} checked={cover === choice.id} onChange={() => onCoverChange(choice.id)} />
+        <span className={'community-selector-swatch community-motif-swatch community-cover cover-color-' + color + ' ' + choice.id} aria-hidden="true" />
+        <span className="community-selector-label">{t(choice.label)}</span>
+      </label>)}
+    </fieldset>}
+  </AppTabs>
 }
 
 function PersonRow({ user, model }: { user: User; model: Model }) {
