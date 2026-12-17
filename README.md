@@ -38,3 +38,21 @@ Tulis cerita, beri topik, tambahkan gambar atau polling, simpan draf, balas ceri
 Arsip menyertakan hasil build di `dist/`. Untuk melihatnya sesudah memasang dependensi, jalankan `npm run preview`. Untuk membangun ulang setelah mengubah sumber, jalankan `npm run build`.
 
 Saat menerbitkan `dist/` ke hosting statis, atur rute aplikasi seperti `/settings` agar mengarah ke `index.html`. Gunakan HTTPS agar service worker dapat aktif.
+
+## Deploy frontend dan backend
+
+Project ini menyiapkan Vercel Services untuk frontend Vite dan backend Rust/Axum dalam satu deployment. **Vercel Services masih Beta.** Backend berjalan sebagai container dari `backend/Dockerfile`, sedangkan rute `/api/*` diteruskan ke backend. Deploy Git melalui Vercel setelah menambahkan variabel berikut pada service backend di pengaturan project:
+
+- `DATABASE_URL`: connection string Supabase Postgres. Gunakan Supavisor session pooler.
+- `SUPABASE_URL`: URL project Supabase.
+- `SUPABASE_SERVICE_ROLE_KEY`: simpan hanya di environment service backend.
+- `SUPABASE_STORAGE_BUCKET`: nama bucket, default `unsaid-media`.
+- `UPLOAD_SECRET`: secret acak minimal 32 karakter.
+- `COOKIE_SECURE=true` untuk production.
+- `CORS_ORIGIN`: origin frontend yang diizinkan.
+
+Buat bucket Storage privat bernama `unsaid-media`. Backend memakai service role untuk mengunggah dan membaca gambar; file tidak disimpan pada disk container. Migrasi SQL di `backend/migrations` dijalankan saat backend mulai.
+
+Frontend saat ini tetap prototipe demo: autentikasi di layar dan sebagian besar data aplikasi belum dialihkan dari seed data/localStorage ke API. Deploy backend dan koneksi Supabase tidak dengan sendirinya mengaktifkan sinkronisasi seluruh fitur UI.
+
+Untuk pengembangan lokal, salin `backend/.env.example` ke `backend/.env`, isi kredensial lokal, lalu jalankan backend dari folder `backend`.
