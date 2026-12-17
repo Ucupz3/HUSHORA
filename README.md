@@ -51,7 +51,7 @@ Project ini menyiapkan Vercel Services untuk frontend Vite dan backend Rust/Axum
 - `COOKIE_SECURE=true` untuk production.
 - `CORS_ORIGIN`: origin frontend yang diizinkan.
 
-Buat bucket Storage privat bernama `unsaid-media`. Backend memakai service role untuk mengunggah dan membaca gambar; file tidak disimpan pada disk container. Migrasi SQL di `backend/migrations` dijalankan saat backend mulai.
+Migrasi SQL membuat bucket Storage privat `unsaid-media` dengan batas 4 MiB dan tipe gambar yang didukung API. Backend memakai service role untuk mengunggah dan membaca gambar; file tidak disimpan pada disk container. Migrasi SQL di `backend/migrations` dijalankan saat backend mulai.
 
 Frontend saat ini tetap prototipe demo: autentikasi di layar dan sebagian besar data aplikasi belum dialihkan dari seed data/localStorage ke API. Deploy backend dan koneksi Supabase tidak dengan sendirinya mengaktifkan sinkronisasi seluruh fitur UI.
 
