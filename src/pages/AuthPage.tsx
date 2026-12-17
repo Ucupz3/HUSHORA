@@ -13,18 +13,42 @@ export default function AuthPage({ mode, model }: { mode: 'signin' | 'signup'; m
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!email.includes('@') || password.length < 6) {
       model.setToast(t('Masukkan email yang valid dan kata sandi minimal 6 karakter'))
       return
     }
-    if (signup && name.trim()) {
-      model.setProfileEdit(old => ({ ...old, name }))
+
+    setSubmitting(true)
+    try {
+      const response = await fetch(`/api/v1/auth/${signup ? 'register' : 'login'}`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(signup
+          ? { name: name.trim(), email: email.trim(), password }
+          : { email: email.trim(), password }),
+      })
+      const result = await response.json().catch(() => null) as {
+        message?: string
+        csrfToken?: string
+      } | null
+
+      if (!response.ok) {
+        throw new Error(result?.message || t('Autentikasi gagal. Coba lagi.'))
+      }
+
+      if (result?.csrfToken) sessionStorage.setItem('unsaid:csrf-token', result.csrfToken)
+      model.setToast(t(signup ? 'Akun berhasil dibuat' : 'Berhasil masuk'))
+      navigate('/home')
+    } catch (error) {
+      model.setToast(error instanceof Error ? error.message : t('Tidak dapat terhubung ke server. Coba lagi.'))
+    } finally {
+      setSubmitting(false)
     }
-    model.setToast(t('Berhasil masuk ke akun demo'))
-    navigate('/home')
   }
 
   return (
@@ -48,8 +72,8 @@ export default function AuthPage({ mode, model }: { mode: 'signin' | 'signup'; m
           {t('Kata sandi')}
           <input type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={t('Minimal 6 karakter')} minLength={6} required />
         </label>
-        <button className="button button-primary full-button" type="submit">
-          {signup ? t('Buat akun') : t('Masuk')}
+        <button className="button button-primary full-button" type="submit" disabled={submitting}>
+          {submitting ? t('Memproses…') : signup ? t('Buat akun') : t('Masuk')}
           <ChevronRight size={16} />
         </button>
         <div className="auth-switch">
@@ -60,7 +84,7 @@ export default function AuthPage({ mode, model }: { mode: 'signin' | 'signup'; m
           {t('Lanjutkan sebagai demo')}
         </button>
       </form>
-      <p className="auth-note">{t('Akun ini berjalan dalam mode demo. Autentikasi belum terhubung ke server.')}</p>
+      <p className="auth-note">{t('Masuk dan pendaftaran akun diproses secara aman oleh server.')}</p>
     </div>
   )
 }
