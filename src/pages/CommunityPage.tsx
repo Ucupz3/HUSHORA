@@ -91,6 +91,7 @@ export default function CommunityPage({ model }: { model: AppModel }) {
               <PostCard
                 key={post.id}
                 post={post}
+                currentUserId={model.currentUser.id}
                 usersById={model.usersById}
                 followedIds={model.followedIds}
                 onFollowAuthor={model.toggleFollow}

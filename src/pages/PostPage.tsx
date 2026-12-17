@@ -59,6 +59,7 @@ export default function PostPage({ model }: { model: AppModel }) {
       <PageContentLoading kind="thread">
         <PostCard
           post={post}
+          currentUserId={model.currentUser.id}
           usersById={model.usersById}
           followedIds={model.followedIds}
           onFollowAuthor={model.toggleFollow}

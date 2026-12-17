@@ -15,9 +15,10 @@ import {
 import { primaryColors } from './appearance'
 import type { AppModel, ProfileEdit, SavedCollections } from './appModel'
 import { orbitIconSvg } from './brand'
-import { communities, currentUserId, users } from './data'
+import { communities, currentUserId as demoCurrentUserId, users } from './data'
 import { LanguageContext, useT } from './language'
 import { readStore, writeStore } from './lib/storage'
+import { ApiError, apiRequest } from './lib/api'
 import { getTrack } from './music'
 import { localUnsaidRepository as repo } from './repositories/unsaidRepository'
 import type {
@@ -48,6 +49,22 @@ type InstallPromptEvent = Event & {
   prompt?: () => Promise<void>
   userChoice?: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
+
+type MeResponse = {
+  user: User
+  csrfToken: string
+  followedIds: string[]
+  mutedIds: string[]
+  blockedIds: string[]
+  joinedIds: string[]
+  collections: string[]
+  savedCollections: SavedCollections
+}
+
+type FeedResponse = { items: Post[]; users: User[]; nextCursor?: string }
+type CommunitiesResponse = { communities: Community[]; joinedIds: string[] }
+type SavedResponse = { items: Post[]; users: User[] }
+type NotificationsResponse = { items: ActivityItem[]; users: User[] }
 
 const HomePage = lazy(() => import('./components/HomePage'))
 const MessagesPage = lazy(() =>
@@ -133,6 +150,9 @@ function AppFrame() {
   const [collections, setCollections] = useState<string[]>(() => repo.getCollections())
   const [savedCollections, setSavedCollections] = useState<SavedCollections>(() => repo.getSavedCollections())
   const [profileEdit, setProfileEdit] = useState<ProfileEdit>(() => repo.getProfileEdit())
+  const [authUser, setAuthUser] = useState<User | null>(null)
+  const [remoteUsers, setRemoteUsers] = useState<User[]>([])
+  const [remoteCommunities, setRemoteCommunities] = useState<Community[]>([])
 
   const [toast, setToast] = useState('')
   const [sharedStoryId, setSharedStoryId] = useState('')
@@ -158,13 +178,92 @@ function AppFrame() {
   const [isOnline, setIsOnline] = useState(() => navigator.onLine)
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
 
+  const activeUserId = authUser?.id ?? demoCurrentUserId
   const usersById = useMemo(() => {
-    const mapped = Object.fromEntries(users.map(user => [user.id, user])) as Record<string, User>
-    mapped[currentUserId] = { ...mapped[currentUserId], ...profileEdit }
+    const mapped = (authUser ? {} : Object.fromEntries(users.map(user => [user.id, user]))) as Record<string, User>
+    for (const user of remoteUsers) mapped[user.id] = user
+    mapped[activeUserId] = authUser ?? { ...mapped[activeUserId], ...profileEdit }
     return mapped
-  }, [profileEdit])
+  }, [activeUserId, authUser, profileEdit, remoteUsers])
 
-  const allCommunities = useMemo(() => [...communities, ...customCommunities], [customCommunities])
+  const allCommunities = useMemo(
+    () => authUser ? remoteCommunities : [...communities, ...customCommunities],
+    [authUser, customCommunities, remoteCommunities],
+  )
+
+  useEffect(() => {
+    let active = true
+    const refreshAccountData = async () => {
+      try {
+        const me = await apiRequest<MeResponse>('/me')
+        if (!active) return
+        sessionStorage.setItem('unsaid:csrf-token', me.csrfToken)
+        setAuthUser(me.user)
+        setProfileEdit({ name: me.user.name, username: me.user.username, bio: me.user.bio })
+        setRemoteUsers([me.user])
+        setFollowedIds(me.followedIds)
+        setMutedIds(me.mutedIds)
+        setBlockedIds(me.blockedIds)
+        setJoinedIds(me.joinedIds)
+        setCollections(me.collections)
+        setSavedCollections(me.savedCollections)
+
+        const [feed, communityData, suggestions, saved, notifications] = await Promise.all([
+          apiRequest<FeedResponse>('/feed?limit=50'),
+          apiRequest<CommunitiesResponse>('/communities'),
+          apiRequest<User[]>('/users/suggestions'),
+          apiRequest<SavedResponse>('/saved'),
+          apiRequest<NotificationsResponse>('/notifications'),
+        ])
+        if (!active) return
+        setPosts([...new Map([...feed.items, ...saved.items].map(post => [post.id, post])).values()])
+        setActivity(notifications.items)
+        setRemoteUsers(current => [...new Map([...current, ...feed.users, ...suggestions, ...saved.users, ...notifications.users].map(user => [user.id, user])).values()])
+        setRemoteCommunities(communityData.communities)
+        setJoinedIds(communityData.joinedIds)
+      } catch (error) {
+        if (!active) return
+        if (!(error instanceof ApiError && error.status === 401)) {
+          setToast(error instanceof Error ? error.message : 'Gagal memuat data akun.')
+        }
+        setAuthUser(null)
+        setRemoteUsers([])
+        setRemoteCommunities([])
+        setPosts(repo.getPosts())
+        setFollowedIds(repo.getFollowedIds())
+        setMutedIds(repo.getMutedIds())
+        setBlockedIds(repo.getBlockedIds())
+        setJoinedIds(repo.getJoinedCommunityIds())
+        setActivity(repo.getActivity())
+        setConversations(repo.getConversations())
+        setCollections(repo.getCollections())
+        setSavedCollections(repo.getSavedCollections())
+      }
+    }
+
+    const handleAuthChanged = () => { void refreshAccountData() }
+    window.addEventListener('unsaid:auth-changed', handleAuthChanged)
+    void refreshAccountData()
+    return () => {
+      active = false
+      window.removeEventListener('unsaid:auth-changed', handleAuthChanged)
+    }
+  }, [])
+
+  useEffect(() => {
+    const match = location.pathname.match(/^\/profile\/([^/]+)$/)
+    if (!match) return
+    let active = true
+    const username = decodeURIComponent(match[1])
+    void apiRequest<{ user: User; posts: Post[]; users: User[] }>(`/users/${encodeURIComponent(username)}`)
+      .then(profile => {
+        if (!active) return
+        setRemoteUsers(current => [...new Map([...current, profile.user, ...profile.users].map(user => [user.id, user])).values()])
+        setPosts(current => [...new Map([...current, ...profile.posts].map(post => [post.id, post])).values()])
+      })
+      .catch(() => undefined)
+    return () => { active = false }
+  }, [location.pathname])
 
   useEffect(() => {
     const path = location.pathname
@@ -229,11 +328,11 @@ function AppFrame() {
     }
   }, [])
 
-  useEffect(() => { repo.savePosts(posts) }, [posts])
-  useEffect(() => { repo.saveFollowedIds(followedIds) }, [followedIds])
-  useEffect(() => { repo.saveMutedIds(mutedIds) }, [mutedIds])
-  useEffect(() => { repo.saveBlockedIds(blockedIds) }, [blockedIds])
-  useEffect(() => { repo.saveJoinedCommunityIds(joinedIds) }, [joinedIds])
+  useEffect(() => { if (!authUser) repo.savePosts(posts) }, [authUser, posts])
+  useEffect(() => { if (!authUser) repo.saveFollowedIds(followedIds) }, [authUser, followedIds])
+  useEffect(() => { if (!authUser) repo.saveMutedIds(mutedIds) }, [authUser, mutedIds])
+  useEffect(() => { if (!authUser) repo.saveBlockedIds(blockedIds) }, [authUser, blockedIds])
+  useEffect(() => { if (!authUser) repo.saveJoinedCommunityIds(joinedIds) }, [authUser, joinedIds])
   useEffect(() => { repo.saveCustomCommunities(customCommunities) }, [customCommunities])
   useEffect(() => { repo.saveActivity(activity) }, [activity])
   useEffect(() => { repo.saveConversations(conversations) }, [conversations])
@@ -276,7 +375,14 @@ function AppFrame() {
   }, [composeOpen, profileModalOpen])
 
   const unreadActivity = activity.filter(item => !item.read).length
-  const currentUser = usersById[currentUserId]
+  const currentUser = usersById[activeUserId]
+
+  const persistApi = (path: string, options: Parameters<typeof apiRequest>[1]) => {
+    if (!authUser) return
+    void apiRequest(path, options).catch(error => {
+      setToast(error instanceof Error ? error.message : 'Perubahan gagal disimpan ke server.')
+    })
+  }
 
   const resetComposer = () => {
     setComposeText('')
@@ -299,13 +405,17 @@ function AppFrame() {
     setComposeOpen(true)
   }
 
-  const toggleLike = (id: string) =>
+  const toggleLike = (id: string) => {
+    const wasLiked = posts.find(post => post.id === id)?.liked ?? false
     setPosts(old => old.map(post => (post.id === id ? { ...post, liked: !post.liked, likes: post.likes + (post.liked ? -1 : 1) } : post)))
+    persistApi(`/posts/${id}/reaction`, { method: wasLiked ? 'DELETE' : 'PUT' })
+  }
 
   const toggleBookmark = (id: string) => {
     const target = posts.find(post => post.id === id)
     const next = !target?.bookmarked
     setPosts(old => old.map(post => (post.id === id ? { ...post, bookmarked: next } : post)))
+    persistApi(`/posts/${id}/bookmark`, { method: next ? 'PUT' : 'DELETE', body: next ? { collection: 'Favorit' } : undefined })
     setSavedCollections(old => {
       const updated = { ...old }
       if (next) updated['Favorit'] = Array.from(new Set([...(updated['Favorit'] || []), id]))
@@ -316,13 +426,16 @@ function AppFrame() {
   }
 
   const addToCollection = (postId: string, collection: string) => {
+    persistApi(`/posts/${postId}/bookmark`, { method: 'PUT', body: { collection } })
     setSavedCollections(old => ({ ...old, [collection]: Array.from(new Set([...(old[collection] || []), postId])) }))
     setPosts(old => old.map(post => (post.id === postId ? { ...post, bookmarked: true } : post)))
     setToast(t('Disimpan ke ') + t(collection))
   }
 
   const toggleRepost = (id: string) => {
+    const wasReposted = posts.find(post => post.id === id)?.reposted ?? false
     setPosts(old => old.map(post => (post.id === id ? { ...post, reposted: !post.reposted, reposts: post.reposts + (post.reposted ? -1 : 1) } : post)))
+    persistApi(`/posts/${id}/repost`, { method: wasReposted ? 'DELETE' : 'PUT' })
     setToast(t('Status bagikan ulang diperbarui'))
   }
 
@@ -335,6 +448,7 @@ function AppFrame() {
   }
 
   const votePoll = (postId: string, optionId: string) => {
+    persistApi(`/posts/${postId}/poll/vote`, { method: 'POST', body: { optionId } })
     setPosts(old =>
       old.map(post => {
         if (post.id !== postId || !post.poll || post.poll.votedOptionId) return post
@@ -359,7 +473,7 @@ function AppFrame() {
 
   const editPost = (id: string) => {
     const post = posts.find(item => item.id === id)
-    if (!post || post.userId !== currentUserId) return
+    if (!post || post.userId !== activeUserId) return
     setEditingPostId(id)
     setComposeText(post.content)
     setComposeTopic(post.topic)
@@ -375,6 +489,7 @@ function AppFrame() {
 
   const deletePost = (id: string) => {
     if (!window.confirm(t('Hapus cerita ini? Tindakan ini tidak bisa dibatalkan.'))) return
+    persistApi(`/posts/${id}`, { method: 'DELETE' })
     setPosts(old => old.filter(post => post.id !== id))
     setSavedCollections(old =>
       Object.fromEntries(Object.entries(old).map(([name, ids]) => [name, ids.filter(postId => postId !== id)])),
@@ -384,42 +499,57 @@ function AppFrame() {
 
   const toggleFollow = (id: string) => {
     if (blockedIds.includes(id)) { setToast(t('Akun yang diblokir tidak bisa diikuti')); return }
+    persistApi(`/users/${id}/follow`, { method: followedIds.includes(id) ? 'DELETE' : 'PUT' })
     setFollowedIds(old => (old.includes(id) ? old.filter(item => item !== id) : [...old, id]))
     setToast(followedIds.includes(id) ? t('Kamu berhenti mengikuti akun ini') : t('Akun diikuti'))
   }
 
   const muteAuthor = (id: string) => {
+    persistApi(`/users/${id}/mute`, { method: mutedIds.includes(id) ? 'DELETE' : 'PUT' })
     setMutedIds(old => (old.includes(id) ? old : [...old, id]))
     setToast(t('Cerita dari akun ini disenyapkan'))
   }
 
   const blockAuthor = (id: string) => {
-    if (id === currentUserId) return
+    if (id === activeUserId) return
     if (!window.confirm(t('Blokir akun ini? Cerita dan interaksinya akan disembunyikan dari akun demo.'))) return
+    persistApi(`/users/${id}/block`, { method: 'PUT' })
     setBlockedIds(old => (old.includes(id) ? old : [...old, id]))
     setFollowedIds(old => old.filter(userId => userId !== id))
     setToast(t('Akun diblokir di perangkat ini'))
   }
 
   const unblockAuthor = (id: string) => {
+    persistApi(`/users/${id}/block`, { method: 'DELETE' })
     setBlockedIds(old => old.filter(userId => userId !== id))
     setToast(t('Akun dibuka blokirnya'))
   }
 
   const unmuteAuthor = (id: string) => {
+    persistApi(`/users/${id}/mute`, { method: 'DELETE' })
     setMutedIds(old => old.filter(userId => userId !== id))
     setToast(t('Akun tidak lagi disenyapkan'))
   }
 
   const toggleCommunity = (id: string) => {
+    persistApi(`/communities/${id}/membership`, { method: joinedIds.includes(id) ? 'DELETE' : 'PUT' })
     setJoinedIds(old => (old.includes(id) ? old.filter(item => item !== id) : [...old, id]))
     setToast(joinedIds.includes(id) ? t('Kamu keluar dari komunitas') : t('Selamat datang di komunitas'))
   }
 
   const addReply = (postId: string, text: string, parentId?: string) => {
+    if (authUser) {
+      void apiRequest<Reply>(`/posts/${postId}/replies`, {
+        method: 'POST',
+        body: { content: text, parentId },
+      }).then(reply => setPosts(old => old.map(post => post.id === postId
+        ? { ...post, replyCount: post.replyCount + 1, replies: [...post.replies, reply] }
+        : post))).catch(error => setToast(error instanceof Error ? error.message : 'Balasan gagal dikirim.'))
+      return
+    }
     const reply: Reply = {
       id: 'r-' + (crypto.randomUUID?.() ?? Date.now()),
-      userId: currentUserId,
+      userId: activeUserId,
       parentId,
       content: text,
       createdAt: 'baru saja',
@@ -456,6 +586,25 @@ function AppFrame() {
       : undefined
 
     if (editingPostId) {
+      if (authUser) {
+        void apiRequest<{ post: Post; users: User[] }>(`/posts/${editingPostId}`, {
+          method: 'PATCH',
+          body: {
+            content: composeText.trim(),
+            topic,
+            communityId: composeCommunityId || undefined,
+            anonymous: composeAnonymous,
+            musicId,
+          },
+        }).then(result => {
+          setPosts(old => old.map(post => post.id === result.post.id ? result.post : post))
+          setRemoteUsers(current => [...new Map([...current, ...result.users].map(user => [user.id, user])).values()])
+          setToast(t('Cerita diperbarui'))
+        }).catch(error => setToast(error instanceof Error ? error.message : 'Cerita gagal diperbarui.'))
+        setComposeOpen(false)
+        resetComposer()
+        return
+      }
       setPosts(old =>
         old.map(post =>
           post.id === editingPostId
@@ -480,7 +629,7 @@ function AppFrame() {
 
     const newPost: Post = {
       id: 'p-new-' + now,
-      userId: currentUserId,
+      userId: activeUserId,
       createdAt: 'baru saja',
       content: composeText.trim(),
       topic,
@@ -498,6 +647,46 @@ function AppFrame() {
       poll,
       musicId,
     }
+    if (authUser) {
+      void (async () => {
+        let mediaId: string | undefined
+        if (composeMedia.startsWith('data:')) {
+          const image = await fetch(composeMedia).then(response => response.blob())
+          const media = await apiRequest<{ mediaId: string; uploadUrl: string }>('/media/presign', {
+            method: 'POST',
+            body: { fileName: 'unsaid-image', contentType: image.type || 'image/jpeg', byteSize: image.size },
+          })
+          const uploadResponse = await fetch(media.uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': image.type || 'image/jpeg' },
+            body: image,
+            credentials: 'include',
+          })
+          if (!uploadResponse.ok) throw new Error('Gambar gagal diunggah.')
+          mediaId = media.mediaId
+        }
+        return apiRequest<{ post: Post; users: User[] }>('/posts', {
+          method: 'POST',
+          body: {
+            content: newPost.content,
+            topic,
+            communityId: newPost.communityId,
+            anonymous: composeAnonymous,
+            musicId,
+            mediaId,
+            poll: poll ? { question: poll.question, options: poll.options.map(option => option.label) } : undefined,
+          },
+        })
+      })().then(result => {
+        setPosts(old => [result.post, ...old.filter(post => post.id !== result.post.id)])
+        setRemoteUsers(current => [...new Map([...current, ...result.users].map(user => [user.id, user])).values()])
+        setToast(t('Ceritamu sudah dibagikan'))
+      }).catch(error => setToast(error instanceof Error ? error.message : 'Cerita gagal dibagikan.'))
+      setComposeOpen(false)
+      resetComposer()
+      navigate('/home')
+      return
+    }
     setPosts(old => [newPost, ...old])
     setComposeOpen(false)
     resetComposer()
@@ -513,10 +702,13 @@ function AppFrame() {
     setToast(t('Draft disimpan'))
   }
 
-  const toggleActivityRead = (id: string) =>
+  const toggleActivityRead = (id: string) => {
+    persistApi(`/notifications/${id}/read`, { method: 'PATCH' })
     setActivity(old => old.map(item => (item.id === id ? { ...item, read: true } : item)))
+  }
 
   const markAllRead = () => {
+    persistApi('/notifications/read-all', { method: 'POST' })
     setActivity(old => old.map(item => ({ ...item, read: true })))
     setToast(t('Semua aktivitas ditandai sudah dibaca'))
   }
@@ -526,7 +718,7 @@ function AppFrame() {
     if (!clean && !attachment) return
     const message: ChatMessage = {
       id: 'm-' + (crypto.randomUUID?.() ?? Date.now()),
-      senderId: currentUserId,
+      senderId: activeUserId,
       text: clean,
       createdAt: 'baru saja',
       read: true,
@@ -541,10 +733,10 @@ function AppFrame() {
 
   const sendStoryTo = (postId: string, recipientId: string) => {
     const recipient = usersById[recipientId]
-    if (!recipient || recipientId === currentUserId || blockedIds.includes(recipientId)) return
+    if (!recipient || recipientId === activeUserId || blockedIds.includes(recipientId)) return
     const message: ChatMessage = {
       id: 'm-share-' + (crypto.randomUUID?.() ?? Date.now()),
-      senderId: currentUserId,
+      senderId: activeUserId,
       text: 'Membagikan cerita',
       sharedPostId: postId,
       createdAt: 'baru saja',
@@ -589,7 +781,7 @@ function AppFrame() {
   const startConversation = (participantId: string) => {
     const existing = conversations.find(c => c.participantId === participantId)
     if (existing) { openConversation(existing.id); return }
-    if (!usersById[participantId] || participantId === currentUserId || blockedIds.includes(participantId)) return
+    if (!usersById[participantId] || participantId === activeUserId || blockedIds.includes(participantId)) return
     const conversation: Conversation = { id: 'dm-' + participantId, participantId, messages: [], unread: 0 }
     setConversations(old => (old.some(item => item.participantId === participantId) ? old : [conversation, ...old]))
     setSelectedConversationId(conversation.id)
@@ -634,6 +826,18 @@ function AppFrame() {
     if (allCommunities.some(item => item.slug === slug || item.name.toLowerCase() === cleanName.toLowerCase())) {
       return t('Sudah ada ruang dengan nama serupa')
     }
+    if (authUser) {
+      void apiRequest<Community>('/communities', {
+        method: 'POST',
+        body: { name: cleanName, description: description.trim(), icon, color, cover },
+      }).then(community => {
+        setRemoteCommunities(old => [community, ...old])
+        setJoinedIds(old => old.includes(community.id) ? old : [...old, community.id])
+        setToast(t('Ruang “') + community.name + t('” dibuat'))
+        navigate('/communities/' + community.slug)
+      }).catch(error => setToast(error instanceof Error ? error.message : 'Ruang gagal dibuat.'))
+      return
+    }
     const community: Community = {
       id: 'c-custom-' + timestamp,
       name: cleanName,
@@ -655,6 +859,16 @@ function AppFrame() {
   const removeDraft = (id: string) => setDrafts(old => old.filter(draft => draft.id !== id))
   const updateProfile = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (authUser) {
+      void apiRequest<User>('/me', { method: 'PATCH', body: profileEdit }).then(user => {
+        setAuthUser(user)
+        setProfileEdit({ name: user.name, username: user.username, bio: user.bio })
+        setRemoteUsers(old => [...old.filter(item => item.id !== user.id), user])
+        setToast(t('Profil diperbarui'))
+      }).catch(error => setToast(error instanceof Error ? error.message : 'Profil gagal diperbarui.'))
+      setProfileModalOpen(false)
+      return
+    }
     setProfileModalOpen(false)
     setToast(t('Profil diperbarui'))
   }
@@ -699,7 +913,7 @@ function AppFrame() {
   const sharedStory = posts.find(post => post.id === sharedStoryId)
   const recipientIds = [...new Set([...conversations.map(item => item.participantId), ...followedIds])]
   const recipients = recipientIds
-    .filter(id => id !== currentUserId && !blockedIds.includes(id))
+    .filter(id => id !== activeUserId && !blockedIds.includes(id))
     .map(id => usersById[id])
     .filter(Boolean)
 
@@ -763,7 +977,7 @@ function AppFrame() {
                             conversations={conversations}
                             usersById={usersById}
                             posts={posts}
-                            currentUserId={currentUserId}
+                            currentUserId={activeUserId}
                             blockedIds={blockedIds}
                             selectedId={selectedConversationId}
                             openConversation={openConversation}

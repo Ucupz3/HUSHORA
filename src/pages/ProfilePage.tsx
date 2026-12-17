@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { AppModel } from '../appModel'
-import { currentUserId, users } from '../data'
 import { useT } from '../language'
 import { formatCount } from '../lib/storage'
 import type { Post } from '../types'
@@ -27,8 +26,9 @@ export default function ProfilePage({ model }: { model: AppModel }) {
   const t = useT()
   const { username } = useParams()
   const navigate = useNavigate()
-  const foundUser = username ? users.find(user => user.username === username) : model.currentUser
-  const profileUser = foundUser?.id === currentUserId ? model.currentUser : foundUser
+  const profileUser = username
+    ? Object.values(model.usersById).find(user => user.username === username)
+    : model.currentUser
 
   if (!profileUser) {
     return (
@@ -55,7 +55,7 @@ export default function ProfilePage({ model }: { model: AppModel }) {
     )
   }
 
-  const isMine = profileUser.id === currentUserId
+  const isMine = profileUser.id === model.currentUser.id
   const userPosts = model.posts.filter(post => post.userId === profileUser.id)
   const filtered =
     model.profileTab === 'Suka'
@@ -107,7 +107,7 @@ export default function ProfilePage({ model }: { model: AppModel }) {
           {profileUser.verified && <span className="verified"><Check size={10} strokeWidth={3} /></span>}
         </h1>
         <span className="profile-handle">@{profileUser.username}</span>
-        <p>{profileUser.id === currentUserId ? model.profileEdit.bio : profileUser.bio}</p>
+        <p>{profileUser.id === model.currentUser.id ? model.profileEdit.bio : profileUser.bio}</p>
         <div className="profile-meta">
           <span><CalendarDays size={14} />{t('Bergabung Oktober 2025')}</span>
           <span><MapPinIcon />Indonesia</span>
@@ -148,6 +148,7 @@ export default function ProfilePage({ model }: { model: AppModel }) {
                 <PostCard
                   key={post.id}
                   post={post}
+                  currentUserId={model.currentUser.id}
                   usersById={model.usersById}
                   followedIds={model.followedIds}
                   onFollowAuthor={model.toggleFollow}

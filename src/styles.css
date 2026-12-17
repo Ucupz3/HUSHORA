@@ -740,3 +740,20 @@ body:has(.community-create-dialog[open]) { overflow: hidden; }
     color: var(--text);
   }
 }
+
+.auth-submit-spinner {
+  flex: none;
+  animation: auth-submit-spin 800ms linear infinite;
+}
+
+.auth-card .full-button:disabled {
+  opacity: 0.82;
+}
+
+@keyframes auth-submit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-submit-spinner { animation-duration: 2s; }
+}

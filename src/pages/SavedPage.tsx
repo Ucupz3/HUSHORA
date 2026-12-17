@@ -65,6 +65,7 @@ export default function SavedPage({ model }: { model: AppModel }) {
                 <div key={post.id}>
                   <PostCard
                     post={post}
+                    currentUserId={model.currentUser.id}
                     usersById={model.usersById}
                     followedIds={model.followedIds}
                     onFollowAuthor={model.toggleFollow}

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, MessageCircle, Plus } from 'lucide-react'
 import type { Model } from '../App'
 import type { Post } from '../types'
-import { currentUserId } from '../data'
 import { useT } from '../language'
 import { AppTabs } from './AppTabs'
 import PostCard from './PostCard'
@@ -41,7 +40,7 @@ export default function HomePage({ model }: { model: Model }) {
   }, [])
   const visible = useMemo(() => {
     let filtered = model.posts.filter((post: Post) => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId))
-    if (model.feedTab === 'Mengikuti') filtered = filtered.filter((post: Post) => model.followedIds.includes(post.userId) || post.userId === currentUserId)
+    if (model.feedTab === 'Mengikuti') filtered = filtered.filter((post: Post) => model.followedIds.includes(post.userId) || post.userId === model.currentUser.id)
     if (model.feedTab === 'Terbaru') filtered = filtered.sort((a: Post, b: Post) => ageInMinutes(a.createdAt) - ageInMinutes(b.createdAt))
     return filtered
   }, [model.posts, model.blockedIds, model.mutedIds, model.feedTab, model.followedIds])
@@ -64,7 +63,7 @@ export default function HomePage({ model }: { model: Model }) {
       <ReaderButton className="quick-compose-icon" aria-label={t('Tulis cerita')} icon={<Plus size={19} />}
         tint="var(--accent)" onClick={() => model.openComposer()} />
     </div>
-    <div className="post-list">{feedPhase !== 'ready' ? <FeedLoadStage phase={feedPhase} rows={4} /> : visible.slice(0, limit).map((post: Post) => <PostCard key={post.id} post={post} showTopic={false} usersById={model.usersById} followedIds={model.followedIds} onFollowAuthor={model.toggleFollow} onLike={model.toggleLike} onBookmark={model.toggleBookmark} onRepost={model.toggleRepost} onOpen={model.goToPost} onReply={model.goToPost} onVote={model.votePoll} onHide={model.hidePost} onEdit={model.editPost} onDelete={model.deletePost} onMuteAuthor={model.muteAuthor} onBlockAuthor={model.blockAuthor} onQuote={model.quotePost} onShare={model.setSharedStoryId} onToast={model.setToast} />)}
+    <div className="post-list">{feedPhase !== 'ready' ? <FeedLoadStage phase={feedPhase} rows={4} /> : visible.slice(0, limit).map((post: Post) => <PostCard key={post.id} post={post} showTopic={false} currentUserId={model.currentUser.id} usersById={model.usersById} followedIds={model.followedIds} onFollowAuthor={model.toggleFollow} onLike={model.toggleLike} onBookmark={model.toggleBookmark} onRepost={model.toggleRepost} onOpen={model.goToPost} onReply={model.goToPost} onVote={model.votePoll} onHide={model.hidePost} onEdit={model.editPost} onDelete={model.deletePost} onMuteAuthor={model.muteAuthor} onBlockAuthor={model.blockAuthor} onQuote={model.quotePost} onShare={model.setSharedStoryId} onToast={model.setToast} />)}
       {morePhase !== 'idle' && <FeedLoadStage phase={morePhase} rows={3} />}
     </div>
     {feedPhase === 'ready' && morePhase === 'idle' && visible.length > limit && <button className="more-stories" onClick={loadMore}>{t('Tampilkan cerita lainnya')} <ChevronDown size={17} /></button>}

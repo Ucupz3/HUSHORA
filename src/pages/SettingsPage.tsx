@@ -23,6 +23,7 @@ import type { User } from '../types'
 import { PageHeader } from '../components/layout/PageHeader'
 import { ChoiceBar, LanguageDropdown } from '../components/ReaderControls'
 import { Avatar, Wordmark } from '../components/ui'
+import { apiRequest, notifyAuthChanged } from '../lib/api'
 
 function SettingsGroup({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
@@ -81,6 +82,15 @@ function ModerationRow({ user, label, onRestore }: { user?: User; label: string;
 export default function SettingsPage({ model }: { model: AppModel }) {
   const t = useT()
   const [activeCategory, setActiveCategory] = useState('preferensi')
+  const logout = async () => {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST' })
+    } catch {
+      // Clear local session UI even when the server session has already expired.
+    }
+    sessionStorage.removeItem('unsaid:csrf-token')
+    notifyAuthChanged()
+  }
   const categories = [
     { id: 'preferensi', label: t('Preferensi'), hint: t('Tampilan dan bahasa'), Icon: Settings2 },
     { id: 'privasi', label: t('Akun & privasi'), hint: t('Kontrol dan keamanan'), Icon: ShieldCheck },
@@ -264,7 +274,7 @@ export default function SettingsPage({ model }: { model: AppModel }) {
               <div className="settings-bottom">
                 <Wordmark compact />
                 <span>Unsaid 1.0 · LangitKode.id Studio</span>
-                <Link to="/welcome"><LogOut size={14} />{t('Keluar akun demo')}</Link>
+                <button type="button" onClick={() => void logout()}><LogOut size={14} />{t('Keluar akun')}</button>
               </div>
             </section>
           </div>

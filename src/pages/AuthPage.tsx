@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, LoaderCircle } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { AppModel } from '../appModel'
 import { useT } from '../language'
 import { Wordmark } from '../components/ui'
+import { apiRequest, notifyAuthChanged } from '../lib/api'
 
 export default function AuthPage({ mode, model }: { mode: 'signin' | 'signup'; model: AppModel }) {
   const t = useT()
@@ -24,24 +25,14 @@ export default function AuthPage({ mode, model }: { mode: 'signin' | 'signup'; m
 
     setSubmitting(true)
     try {
-      const response = await fetch(`/api/v1/auth/${signup ? 'register' : 'login'}`, {
+      const result = await apiRequest<{ csrfToken: string }>(`/auth/${signup ? 'register' : 'login'}`, {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(signup
+        body: signup
           ? { name: name.trim(), email: email.trim(), password }
-          : { email: email.trim(), password }),
+          : { email: email.trim(), password },
       })
-      const result = await response.json().catch(() => null) as {
-        message?: string
-        csrfToken?: string
-      } | null
-
-      if (!response.ok) {
-        throw new Error(result?.message || t('Autentikasi gagal. Coba lagi.'))
-      }
-
-      if (result?.csrfToken) sessionStorage.setItem('unsaid:csrf-token', result.csrfToken)
+      sessionStorage.setItem('unsaid:csrf-token', result.csrfToken)
+      notifyAuthChanged()
       model.setToast(t(signup ? 'Akun berhasil dibuat' : 'Berhasil masuk'))
       navigate('/home')
     } catch (error) {
@@ -72,9 +63,12 @@ export default function AuthPage({ mode, model }: { mode: 'signin' | 'signup'; m
           {t('Kata sandi')}
           <input type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={t('Minimal 6 karakter')} minLength={6} required />
         </label>
-        <button className="button button-primary full-button" type="submit" disabled={submitting}>
-          {submitting ? t('Memproses…') : signup ? t('Buat akun') : t('Masuk')}
-          <ChevronRight size={16} />
+        <button className="button button-primary full-button" type="submit" disabled={submitting} aria-busy={submitting}>
+          {submitting ? (
+            <><LoaderCircle className="auth-submit-spinner" size={17} aria-hidden="true" />{t('Memproses…')}</>
+          ) : (
+            <>{signup ? t('Buat akun') : t('Masuk')}<ChevronRight size={16} /></>
+          )}
         </button>
         <div className="auth-switch">
           {signup ? t('Sudah punya akun?') : t('Belum punya akun?')}{' '}

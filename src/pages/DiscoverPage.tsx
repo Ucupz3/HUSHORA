@@ -1,21 +1,34 @@
+import { useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { AppModel } from '../appModel'
-import { currentUserId, trendingTopics, users } from '../data'
+import { trendingTopics } from '../data'
 import { useT } from '../language'
-import type { Community, Post } from '../types'
+import type { Community, Post, User } from '../types'
 import { CommunityCard } from '../components/community/CommunityCard'
 import { PageHeader } from '../components/layout/PageHeader'
 import { PageContentLoading } from '../components/Loading'
 import { PersonRow } from '../components/PersonRow'
 import PostCard from '../components/PostCard'
 import { EmptyState, SectionLabel } from '../components/ui'
+import { apiRequest } from '../lib/api'
 
 export default function DiscoverPage({ model }: { model: AppModel }) {
   const t = useT()
   const navigate = useNavigate()
   const query = model.searchQuery.trim().toLowerCase()
-  const discoverPosts = model.posts.filter(
+  const [serverResults, setServerResults] = useState<{ people: User[]; posts: Post[] } | null>(null)
+
+  useEffect(() => {
+    let active = true
+    const suffix = query ? `?q=${encodeURIComponent(query)}` : ''
+    void apiRequest<{ people: User[]; posts: Post[]; users: User[]; trending: unknown[] }>(`/discover${suffix}`)
+      .then(data => { if (active) setServerResults({ people: data.people, posts: data.posts }) })
+      .catch(() => { if (active) setServerResults(null) })
+    return () => { active = false }
+  }, [query])
+
+  const discoverPosts = (serverResults?.posts ?? model.posts).filter(
     post => !model.blockedIds.includes(post.userId) && !model.mutedIds.includes(post.userId),
   )
   const results = query
@@ -27,9 +40,9 @@ export default function DiscoverPage({ model }: { model: AppModel }) {
       })
     : discoverPosts.slice(0, 6)
 
-  const people = users.filter(
+  const people = (serverResults?.people ?? Object.values(model.usersById)).filter(
     user =>
-      user.id !== currentUserId &&
+      user.id !== model.currentUser.id &&
       !model.blockedIds.includes(user.id) &&
       (user.name + user.username + user.bio + user.interests.join(' ')).toLowerCase().includes(query),
   )
@@ -121,6 +134,7 @@ export default function DiscoverPage({ model }: { model: AppModel }) {
                 <PostCard
                   key={post.id}
                   post={post}
+                  currentUserId={model.currentUser.id}
                   usersById={model.usersById}
                   followedIds={model.followedIds}
                   onFollowAuthor={model.toggleFollow}

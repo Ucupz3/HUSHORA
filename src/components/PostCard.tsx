@@ -11,11 +11,11 @@ import { getTrack } from '../music'
 import { StoryPhoto } from './StoryPhoto'
 import { Avatar } from './ui'
 import { EffectsContext } from './ReaderControls'
-import { currentUserId } from '../data'
 
 type Props = {
   post: Post
   showTopic?: boolean
+  currentUserId: string
   usersById: Record<string, User>
   followedIds: string[]
   onFollowAuthor: (userId: string) => void
@@ -35,7 +35,7 @@ type Props = {
   onToast: (text: string) => void
 }
 
-export default function PostCard({ post, showTopic = true, usersById, followedIds, onFollowAuthor, onLike, onBookmark, onRepost, onOpen, onReply, onVote, onHide, onEdit, onDelete, onMuteAuthor, onBlockAuthor, onQuote, onShare, onToast }: Props) {
+export default function PostCard({ post, showTopic = true, currentUserId, usersById, followedIds, onFollowAuthor, onLike, onBookmark, onRepost, onOpen, onReply, onVote, onHide, onEdit, onDelete, onMuteAuthor, onBlockAuthor, onQuote, onShare, onToast }: Props) {
   const t = useT()
   const timeLabel = useTimeLabel()
   const animatePress = useContext(EffectsContext)
