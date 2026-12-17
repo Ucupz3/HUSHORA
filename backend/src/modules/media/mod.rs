@@ -72,12 +72,23 @@ fn storage_object_url(state: &AppState, object_key: &str) -> String {
     )
 }
 
+fn with_storage_auth(request: reqwest::RequestBuilder, api_key: &str) -> reqwest::RequestBuilder {
+    let request = request.header("apikey", api_key);
+    if api_key.starts_with("sb_secret_") {
+        // Supabase's new secret API keys are opaque, not JWTs. Sending one as
+        // Authorization: Bearer makes the gateway reject it as an invalid JWT.
+        request
+    } else {
+        // Legacy service_role keys are JWTs and must also set the request role.
+        request.bearer_auth(api_key)
+    }
+}
+
 fn storage_request(state: &AppState, url: String) -> reqwest::RequestBuilder {
-    state
-        .http_client
-        .get(url)
-        .header("apikey", &state.config.supabase_service_role_key)
-        .bearer_auth(&state.config.supabase_service_role_key)
+    with_storage_auth(
+        state.http_client.get(url),
+        &state.config.supabase_service_role_key,
+    )
 }
 
 fn sign_upload(media_id: Uuid, secret: &str) -> String {
@@ -157,20 +168,21 @@ async fn upload_file(
         ));
     }
 
-    let response = state
-        .http_client
-        .put(storage_object_url(&state, &object_key))
-        .header("apikey", &state.config.supabase_service_role_key)
-        .bearer_auth(&state.config.supabase_service_role_key)
-        .header(CONTENT_TYPE, &mime)
-        .header("x-upsert", "false")
-        .body(body)
-        .send()
-        .await
-        .map_err(|err| {
-            tracing::error!("Supabase Storage upload request failed: {err}");
-            AppError::Internal
-        })?;
+    let response = with_storage_auth(
+        state
+            .http_client
+            .put(storage_object_url(&state, &object_key)),
+        &state.config.supabase_service_role_key,
+    )
+    .header(CONTENT_TYPE, &mime)
+    .header("x-upsert", "false")
+    .body(body)
+    .send()
+    .await
+    .map_err(|err| {
+        tracing::error!("Supabase Storage upload request failed: {err}");
+        AppError::Internal
+    })?;
 
     if !response.status().is_success() {
         tracing::error!(
@@ -229,7 +241,8 @@ async fn serve_file(
 
 #[cfg(test)]
 mod tests {
-    use super::{extension_for_mime, is_valid_object_key};
+    use super::{extension_for_mime, is_valid_object_key, with_storage_auth};
+    use reqwest::header::AUTHORIZATION;
 
     #[test]
     fn accepts_only_supported_image_mime_types() {
@@ -246,5 +259,34 @@ mod tests {
         assert!(!is_valid_object_key("../secret"));
         assert!(!is_valid_object_key("folder/file.png"));
         assert!(!is_valid_object_key("folder\\file.png"));
+    }
+
+    #[test]
+    fn sends_new_secret_keys_only_as_api_keys() {
+        let request = with_storage_auth(
+            reqwest::Client::new().get("https://example.test/storage"),
+            "sb_secret_example",
+        )
+        .build()
+        .expect("request should build");
+
+        assert_eq!(request.headers()["apikey"], "sb_secret_example");
+        assert!(!request.headers().contains_key(AUTHORIZATION));
+    }
+
+    #[test]
+    fn sends_legacy_service_role_as_bearer_jwt() {
+        let request = with_storage_auth(
+            reqwest::Client::new().get("https://example.test/storage"),
+            "legacy-service-role-jwt",
+        )
+        .build()
+        .expect("request should build");
+
+        assert_eq!(request.headers()["apikey"], "legacy-service-role-jwt");
+        assert_eq!(
+            request.headers()[AUTHORIZATION],
+            "Bearer legacy-service-role-jwt"
+        );
     }
 }
